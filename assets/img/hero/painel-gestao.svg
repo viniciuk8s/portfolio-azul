@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" width="1200" height="900" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <!-- Sistema web ilustrativo (desenho próprio) "Nexo Gestão" — marca fictícia, trabalho demonstrativo.
+       Usada no card Web do portfólio: navegador com o dashboard aberto, menu lateral, indicadores (KPIs) do mês,
+       gráfico de vendas por dia e alertas de reposição de estoque. [TROCAR] por um print real de sistema (proporção 4:3). -->
+  <defs>
+    <linearGradient id="bar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0E8FB8"/><stop offset="1" stop-color="#087EA4"/></linearGradient>
+    <linearGradient id="cta" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0E8FB8"/><stop offset="1" stop-color="#087EA4"/></linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="#F4F8FA"/>
+
+  <!-- Barra do navegador -->
+  <rect width="1200" height="60" fill="#E6ECF0"/>
+  <circle cx="34" cy="30" r="7" fill="#FF5F57"/><circle cx="58" cy="30" r="7" fill="#FEBC2E"/><circle cx="82" cy="30" r="7" fill="#28C840"/>
+  <rect x="300" y="15" width="600" height="30" rx="15" fill="#FFFFFF"/>
+  <path d="M322 26v-3a5 5 0 0 1 10 0v3" fill="none" stroke="#7B8A94" stroke-width="2"/><rect x="319" y="26" width="16" height="11" rx="2.5" fill="#7B8A94"/>
+  <text x="346" y="36" font-size="15" fill="#4A5963">app.nexogestao.com.br/painel</text>
+
+  <!-- Menu lateral -->
+  <rect y="60" width="220" height="840" fill="#10232E"/>
+  <rect x="28" y="92" width="34" height="34" rx="10" fill="url(#cta)"/>
+  <path d="M38 117v-16l14 16v-16" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="74" y="116" font-size="21" font-weight="700" fill="#FFFFFF" letter-spacing="-.4">nexo</text>
+  <rect x="16" y="166" width="188" height="46" rx="12" fill="#1C3A4A"/>
+  <rect x="16" y="174" width="4" height="30" rx="2" fill="#38BDE0"/>
+  <g font-size="16" font-weight="500">
+    <text x="44" y="195" fill="#FFFFFF">Painel</text>
+    <text x="44" y="253" fill="#9FB3BE">Vendas</text>
+    <text x="44" y="307" fill="#9FB3BE">Estoque</text>
+    <text x="44" y="361" fill="#9FB3BE">Financeiro</text>
+    <text x="44" y="415" fill="#9FB3BE">Clientes</text>
+    <text x="44" y="469" fill="#9FB3BE">Relatórios</text>
+  </g>
+  <rect x="150" y="291" width="34" height="22" rx="11" fill="#E5484D"/><text x="167" y="307" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">3</text>
+  <circle cx="44" cy="846" r="16" fill="#1C3A4A"/><text x="44" y="851" font-size="13" font-weight="700" fill="#9FD9EC" text-anchor="middle">MS</text>
+  <text x="70" y="842" font-size="14" font-weight="600" fill="#FFFFFF">Mariana S.</text><text x="70" y="860" font-size="12" fill="#9FB3BE">Administradora</text>
+
+  <!-- Cabeçalho do painel -->
+  <text x="260" y="128" font-size="30" font-weight="800" fill="#10232E" letter-spacing="-.8">Painel de vendas</text>
+  <text x="260" y="156" font-size="15" fill="#6A7983">Atualizado agora · dados em tempo real</text>
+  <rect x="846" y="104" width="150" height="42" rx="21" fill="#FFFFFF" stroke="#DCE4E9" stroke-width="1.5"/>
+  <text x="921" y="131" font-size="15" font-weight="600" fill="#10232E" text-anchor="middle">Novembro 2026</text>
+  <rect x="1010" y="104" width="150" height="42" rx="21" fill="url(#cta)"/>
+  <text x="1085" y="131" font-size="15" font-weight="600" fill="#FFFFFF" text-anchor="middle">Exportar PDF</text>
+
+  <!-- KPIs do mês -->
+  <g>
+    <rect x="260" y="182" width="284" height="124" rx="20" fill="#FFFFFF"/>
+    <text x="284" y="218" font-size="15" fill="#6A7983">Faturamento do mês</text>
+    <text x="284" y="264" font-size="34" font-weight="800" fill="#10232E" letter-spacing="-1">R$ 84.320</text>
+    <rect x="284" y="278" width="66" height="22" rx="11" fill="#DDF5E6"/><text x="317" y="294" font-size="13" font-weight="700" fill="#1C8F49" text-anchor="middle">+12%</text>
+
+    <rect x="568" y="182" width="284" height="124" rx="20" fill="#FFFFFF"/>
+    <text x="592" y="218" font-size="15" fill="#6A7983">Pedidos</text>
+    <text x="592" y="264" font-size="34" font-weight="800" fill="#10232E" letter-spacing="-1">1.248</text>
+    <rect x="592" y="278" width="58" height="22" rx="11" fill="#DDF5E6"/><text x="621" y="294" font-size="13" font-weight="700" fill="#1C8F49" text-anchor="middle">+8%</text>
+
+    <rect x="876" y="182" width="284" height="124" rx="20" fill="#FFFFFF"/>
+    <text x="900" y="218" font-size="15" fill="#6A7983">Ticket médio</text>
+    <text x="900" y="264" font-size="34" font-weight="800" fill="#10232E" letter-spacing="-1">R$ 67,56</text>
+    <rect x="900" y="278" width="58" height="22" rx="11" fill="#DDF5E6"/><text x="929" y="294" font-size="13" font-weight="700" fill="#1C8F49" text-anchor="middle">+4%</text>
+  </g>
+
+  <!-- Gráfico: vendas por dia -->
+  <rect x="260" y="330" width="500" height="530" rx="20" fill="#FFFFFF"/>
+  <text x="284" y="370" font-size="19" font-weight="700" fill="#10232E">Vendas por dia</text>
+  <text x="284" y="396" font-size="14" fill="#6A7983">Últimos 14 dias</text>
+  <rect x="608" y="352" width="128" height="30" rx="15" fill="#DDF1F8"/><text x="672" y="372" font-size="13" font-weight="600" fill="#087EA4" text-anchor="middle">Hoje R$ 6,1 mil</text>
+  <line x1="292" x2="732" y1="452" y2="452" stroke="#E3EAEE" stroke-width="1.5"/><line x1="292" x2="732" y1="565" y2="565" stroke="#E3EAEE" stroke-width="1.5"/><line x1="292" x2="732" y1="678" y2="678" stroke="#E3EAEE" stroke-width="1.5"/>
+  <line x1="292" x2="732" y1="792" y2="792" stroke="#DCE4E9" stroke-width="2"/>
+  <rect x="300.0" y="649.2" width="20" height="142.8" rx="5" fill="#BFE3EF"/><rect x="331.4" y="605.0" width="20" height="187.0" rx="5" fill="#BFE3EF"/><rect x="362.8" y="628.8" width="20" height="163.2" rx="5" fill="#BFE3EF"/><rect x="394.2" y="584.6" width="20" height="207.4" rx="5" fill="#BFE3EF"/><rect x="425.6" y="594.8" width="20" height="197.2" rx="5" fill="#BFE3EF"/><rect x="457.0" y="547.2" width="20" height="244.8" rx="5" fill="#BFE3EF"/><rect x="488.4" y="622.0" width="20" height="170.0" rx="5" fill="#BFE3EF"/><rect x="519.8" y="574.4" width="20" height="217.6" rx="5" fill="#BFE3EF"/><rect x="551.2" y="557.4" width="20" height="234.6" rx="5" fill="#BFE3EF"/><rect x="582.6" y="530.2" width="20" height="261.8" rx="5" fill="#BFE3EF"/><rect x="614.0" y="588.0" width="20" height="204.0" rx="5" fill="#BFE3EF"/><rect x="645.4" y="509.8" width="20" height="282.2" rx="5" fill="#BFE3EF"/><rect x="676.8" y="523.4" width="20" height="268.6" rx="5" fill="#BFE3EF"/><rect x="708.2" y="479.2" width="20" height="312.8" rx="5" fill="url(#bar)"/>
+  <g font-size="13" fill="#7B8A94"><text x="300" y="822">13/11</text><text x="490" y="822">19/11</text><text x="690" y="822">26/11</text></g>
+
+  <!-- Estoque: alertas de reposição -->
+  <rect x="784" y="330" width="376" height="530" rx="20" fill="#FFFFFF"/>
+  <text x="808" y="370" font-size="19" font-weight="700" fill="#10232E">Alertas de reposição</text>
+  <text x="808" y="396" font-size="14" fill="#6A7983">Estoque abaixo do mínimo</text>
+  <g font-size="16">
+    <line x1="808" x2="1136" y1="422" y2="422" stroke="#E3EAEE" stroke-width="1.5"/>
+    <text x="808" y="462" font-weight="600" fill="#10232E">Café em grãos 1 kg</text><text x="808" y="486" font-size="14" fill="#6A7983">2 un. · mínimo 20</text>
+    <rect x="1050" y="452" width="86" height="28" rx="14" fill="#FDE3E3"/><text x="1093" y="471" font-size="13" font-weight="700" fill="#C62F35" text-anchor="middle">Crítico</text>
+    <line x1="808" x2="1136" y1="512" y2="512" stroke="#E3EAEE" stroke-width="1.5"/>
+    <text x="808" y="552" font-weight="600" fill="#10232E">Copo térmico 300 ml</text><text x="808" y="576" font-size="14" fill="#6A7983">14 un. · mínimo 50</text>
+    <rect x="1050" y="542" width="86" height="28" rx="14" fill="#FDE3E3"/><text x="1093" y="561" font-size="13" font-weight="700" fill="#C62F35" text-anchor="middle">Crítico</text>
+    <line x1="808" x2="1136" y1="602" y2="602" stroke="#E3EAEE" stroke-width="1.5"/>
+    <text x="808" y="642" font-weight="600" fill="#10232E">Açúcar orgânico 1 kg</text><text x="808" y="666" font-size="14" fill="#6A7983">18 un. · mínimo 25</text>
+    <rect x="1050" y="632" width="86" height="28" rx="14" fill="#FFF1D6"/><text x="1093" y="651" font-size="13" font-weight="700" fill="#A36100" text-anchor="middle">Baixo</text>
+    <line x1="808" x2="1136" y1="692" y2="692" stroke="#E3EAEE" stroke-width="1.5"/>
+    <text x="808" y="732" font-weight="600" fill="#10232E">Leite integral 1 L</text><text x="808" y="756" font-size="14" fill="#6A7983">60 un. · mínimo 40</text>
+    <rect x="1050" y="722" width="86" height="28" rx="14" fill="#DDF5E6"/><text x="1093" y="741" font-size="13" font-weight="700" fill="#1C8F49" text-anchor="middle">OK</text>
+  </g>
+  <rect x="808" y="788" width="328" height="48" rx="24" fill="#EEF5F8"/>
+  <text x="972" y="818" font-size="15" font-weight="600" fill="#087EA4" text-anchor="middle">Gerar pedido de compra</text>
+</svg>

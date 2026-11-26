@@ -2,7 +2,7 @@
    @Viniciuk8s — interações do portfólio (sem dependências)
    1. Menu mobile (painel lateral com 80% da largura)
    2. Scroll spy do menu
-   3. Portfólio: faixa de cards (setas) · vídeo do projeto no card
+   3. Portfólio: filtro de categoria · faixa de cards (setas)
    4. Botão magnético (CTA principal, com lerp)
    5. Título do hero digitado como num terminal · abas do hero (Mobile, Sites, Automação)
    6. Tema claro/escuro (botão no header)
@@ -113,7 +113,12 @@
         - As setas rolam um card por vez e desativam no começo e no fim da faixa; com movimento
           reduzido, a rolagem é instantânea. Swipe, trackpad e teclado (← → com a faixa em foco) são
           nativos da rolagem.
-        - .is-ready mostra as setas; sem JavaScript a faixa continua rolável.
+        - Filtro de categoria ([data-projects-filter], acima das setas): os botões (aria-pressed) mostram só os cards
+          com o data-category escolhido. Os que saem esmaecem e encolhem de leve (200ms); em seguida os da categoria
+          surgem no lugar deles, em cascata (subindo 14px e aparecendo, 420ms + 70ms por card), e a faixa volta ao início.
+          O resultado é anunciado para leitores de tela (aria-live). Movimento reduzido: troca direta, sem animação.
+          Só opacity e transform (Web Animations API — não briga com a revelação ao rolar nem com o hover).
+        - .is-ready mostra o filtro e as setas; sem JavaScript a faixa continua rolável.
      ------------------------------------------------------------------ */
   function initProjects(section) {
     var track = $('[data-projects-track]', section);
@@ -121,9 +126,10 @@
     var next = $('[data-projects-next]', section);
     if (!track || !prev || !next) return;
     var raf = 0;
+    var cards = $$('.project-card', track);
 
-    function step() {                        // largura de um card + o espaço entre eles
-      var card = track.firstElementChild;
+    function step() {                        // largura de um card visível + o espaço entre eles
+      var card = cards.find(function (c) { return !c.hidden; });
       var gap = parseFloat(getComputedStyle(track).columnGap) || 0;
       return card ? card.getBoundingClientRect().width + gap : track.clientWidth;
     }
@@ -141,60 +147,54 @@
     track.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('resize', schedule);
 
-    $$('[data-video-src]', section).forEach(initCardVideo);
+    initProjectFilter(section, track, cards, update);
     section.classList.add('is-ready');
     update();
   }
 
-  /* ------------------------------------------------------------------
-     3b) Vídeo do card do portfólio — na imagem com data-video-src:
-         - com mouse: o vídeo toca enquanto o cursor está sobre o card e pausa ao sair (a imagem volta);
-         - no toque (celular) ou no clique: toca e pausa;
-         - teclado: a imagem recebe foco (tabindex) e Enter/Espaço tocam e pausam; ao sair do foco, pausa.
-         O <video> (mudo, em loop, inline no celular) só é criado — e o arquivo baixado — na primeira interação.
-         Tocar um vídeo pausa o de outro card. Se o vídeo não carregar, fica a imagem.
-     ------------------------------------------------------------------ */
-  const cardVideos = new Set();
-  function initCardVideo(media) {
-    const card = media.closest('.project-card') || media;
-    let video = null;
+  function initProjectFilter(section, track, cards, update) {
+    const group = $('[data-projects-filter]', section);
+    if (!group) return;
+    const buttons = $$('[data-filter]', group);
+    const status = $('[data-projects-status]', section);
+    const names = { todos: 'todas as categorias', web: 'Web', mobile: 'Mobile', automacao: 'Automação' };
+    const EASE_OUT = 'cubic-bezier(.4, 0, .2, 1)', EASE_IN = 'cubic-bezier(.16, 1, .3, 1)';
+    let current = 'todos';
+    let token = 0;
 
-    media.tabIndex = 0;
-    media.setAttribute('role', 'button');
-    media.setAttribute('aria-pressed', 'false');
-    media.setAttribute('aria-label', `Reproduzir vídeo: ${media.dataset.videoLabel || 'demonstração do projeto'}`);
+    const matches = (card, cat) => cat === 'todos' || card.dataset.category === cat;
+    const stop = () => cards.forEach((c) => c.getAnimations().forEach((a) => a.cancel()));
 
-    const ensure = () => {
-      if (video) return video;
-      video = Object.assign(doc.createElement('video'), {
-        className: 'project-card__video',
-        src: media.dataset.videoSrc,
-        muted: true, loop: true, playsInline: true, preload: 'auto'
-      });
-      if (media.dataset.videoPoster) video.poster = media.dataset.videoPoster;
-      video.setAttribute('aria-hidden', 'true');
-      video.addEventListener('playing', () => { video.classList.add('is-playing'); media.setAttribute('aria-pressed', 'true'); });
-      video.addEventListener('pause', () => { video.classList.remove('is-playing'); media.setAttribute('aria-pressed', 'false'); });
-      video.addEventListener('error', () => { cardVideos.delete(video); video.remove(); video = null; });
-      media.append(video);
-      cardVideos.add(video);
-      return video;
+    const swap = (cat) => {
+      stop();
+      cards.forEach((c) => { c.hidden = !matches(c, cat); c.classList.add('is-visible'); });
+      track.scrollLeft = 0;
+      const shown = cards.filter((c) => !c.hidden);
+      if (!reducedMotion.matches) {
+        shown.forEach((c, i) => c.animate(
+          [{ opacity: 0, transform: 'translateY(14px) scale(.97)' }, { opacity: 1, transform: 'none' }],
+          { duration: 420, delay: i * 70, easing: EASE_IN, fill: 'backwards' }
+        ));
+      }
+      if (status) status.textContent = `${shown.length} ${shown.length === 1 ? 'projeto' : 'projetos'} em ${names[cat] || cat}.`;
+      update();
     };
-    const play = () => {
-      const v = ensure();
-      cardVideos.forEach((other) => { if (other !== v) other.pause(); });
-      v.play().catch(() => {});
-    };
-    const pause = () => { if (video) video.pause(); };
-    const toggle = () => (video && !video.paused ? pause() : play());
 
-    card.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') play(); });
-    card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') pause(); });
-    media.addEventListener('click', (e) => { if (e.pointerType !== 'mouse') toggle(); });   // toque e teclado (o mouse já toca no hover)
-    media.addEventListener('keydown', (e) => {
-      if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); }
-    });
-    media.addEventListener('blur', pause);
+    const select = (cat) => {
+      if (cat === current) return;
+      current = cat;
+      const run = ++token;
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === cat)));
+      const leaving = cards.filter((c) => !c.hidden);
+      if (reducedMotion.matches || !leaving.length) { swap(cat); return; }
+      stop();
+      Promise.all(leaving.map((c) => c.animate(
+        [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.96)' }],
+        { duration: 200, easing: EASE_OUT, fill: 'forwards' }
+      ).finished)).then(() => { if (run === token) swap(cat); }, () => {});
+    };
+
+    buttons.forEach((b) => b.addEventListener('click', () => select(b.dataset.filter)));
   }
 
   /* ------------------------------------------------------------------

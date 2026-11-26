@@ -922,8 +922,24 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .projects__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-block: 4px; }
 .projects__title { font-size: var(--text-h2); }
 .projects__lead { max-width: 40ch; color: var(--text); font-size: 1.0625rem; line-height: 1.65; }
-.projects__nav { display: flex; gap: 12px; margin-top: 8px; }
-.projects:not(.is-ready) .projects__nav { display: none; }
+/* Filtro de categoria (acima das setas): pílulas de contorno; a selecionada fica cheia no gradiente do destaque */
+.projects__filter { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.projects__chip {
+  --dur: var(--dur-out);
+  display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+  color: var(--text); font-size: .9375rem; font-weight: 500; white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-snappy), border-color var(--dur-fast) var(--ease-snappy),
+              color var(--dur-fast) var(--ease-snappy), transform var(--dur) var(--ease-out-expo);
+}
+.projects__chip[aria-pressed="true"] { border-color: transparent; background: var(--grad-accent-fill); color: var(--on-accent); }
+.projects__chip:active { transform: scale(.97); transition-duration: var(--dur-press); }
+@media (hover: hover) and (pointer: fine) {
+  .projects__chip:hover { --dur: var(--dur-in); }
+  .projects__chip:not([aria-pressed="true"]):hover { border-color: var(--border-hover); background: var(--primary-soft); color: var(--ink); }
+}
+.projects__nav { display: flex; gap: 12px; margin-top: 4px; }
+.projects:not(.is-ready) :is(.projects__nav, .projects__filter) { display: none; }
 .projects__arrow { width: 48px; height: 48px; border: 1px solid var(--border-hover); background: transparent; color: var(--ink); }
 .projects__arrow .icon { stroke-width: 1.75; stroke: url(#g-icon) var(--brand-accent); }
 .projects__arrow:disabled { opacity: .35; cursor: default; }
@@ -955,7 +971,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   box-shadow: inset 0 0 0 1px var(--border);
 }
 .project-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
-.project-card__media--center img { object-position: center top; }   /* print com sobras nas laterais (site centralizado) */
 /* Hover do card: eleva 3px (cabe no respiro da faixa, sem cortar) e o título acende no destaque; a imagem fica parada */
 @media (hover: hover) and (pointer: fine) {
   .project-card:hover { --dur: var(--dur-in); transform: translateY(-3px); }
@@ -973,14 +988,13 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   border: 5px solid #0B0B0C; border-radius: 26px;
   translate: 0 16%; rotate: -7deg;
 }
-/* Corpo do card — hierarquia em 4 níveis, sem bordas (o texto fica direto sobre a página):
-   1. linha de contexto (só nos trabalhos demonstrativos): o selo "Conceito";
-   2. identidade: logo do cliente (ou ícone do serviço, nos conceitos) + título — o ponto de leitura principal;
-   3. descrição (problema → solução) em tom de apoio e, abaixo, o resultado com ícone de tendência;
-   4. escopo, empurrado para a base: rótulo mono + etiquetas em pílulas preenchidas (alinhadas em toda a faixa).
-   Espaçamento em ritmo de 4px: contexto → identidade 12px · identidade → descrição 8px · descrição → escopo ≥ 16px. */
+/* Card — hierarquia em 3 níveis, sem bordas (o texto fica direto sobre a página):
+   1. identidade, no topo e acima da imagem: ícone do serviço + título — o ponto de leitura principal — e, nos
+      trabalhos demonstrativos, o selo "Conceito" no fim da linha;
+   2. imagem 4:3 (alinhada em todos os cards: a linha de identidade tem a mesma altura em todos);
+   3. descrição (problema → solução) em tom de apoio e, abaixo, o resultado com ícone de tendência.
+   Espaçamento em ritmo de 4px: identidade → imagem 16px · imagem → descrição 20px · descrição → resultado 10px. */
 .project-card__body { flex: 1; display: flex; flex-direction: column; padding: 20px 2px 4px; }
-.project-card__meta { display: flex; align-items: center; gap: 12px; max-width: none; margin-bottom: 12px; }
 /* Selo "Conceito": ponto de status + rótulo curto, numa pílula translúcida */
 .project-card__status {
   display: inline-flex; align-items: center; gap: 6px; flex: none;
@@ -992,14 +1006,10 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .project-card__status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-soft); }
 .project-card__status--concept::before { opacity: .7; }
 
-/* Identidade: logo do cliente numa caixa de tamanho fixo (proporcional ao título) — os logos ficam centralizados nela e
-   os títulos começam no mesmo ponto nos cards de cliente; nos conceitos, um selo quadrado com o ícone do serviço.
-   Letras dos logos em currentColor: azul-marinho da marca no tema claro (--logo-ink) e branco no escuro. */
-.project-card__head { display: flex; align-items: center; gap: 14px; min-width: 0; margin-bottom: 8px; }
+/* Identidade: selo quadrado com o ícone do serviço + título; nos demonstrativos, o selo "Conceito" no fim da linha */
+.project-card__head { display: flex; align-items: center; gap: 14px; min-width: 0; min-height: 2.25rem; margin-bottom: 16px; padding-inline: 2px; }
+.project-card__head .project-card__status { margin-left: auto; }   /* selo "Conceito" no fim da linha */
 .project-card__title { font-size: var(--text-h3); line-height: 1.2; transition: color var(--dur-fast) var(--ease-snappy); }
-.project-card__logo { flex: none; display: grid; place-items: center; width: 4em; height: 1.15em; font-size: var(--text-h3); }
-.project-card__logo svg { width: 100%; height: 100%; color: var(--logo-ink); }
-:root[data-theme="dark"] .project-card__logo svg { color: #FFFFFF; }
 .project-card__badge {
   flex: none; display: grid; place-items: center;
   width: 1.5em; height: 1.5em; font-size: var(--text-h3);
@@ -1015,32 +1025,6 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .project-card__impact .icon { flex: none; width: 18px; height: 18px; margin-top: .15em; stroke-width: 2; stroke: url(#g-icon) var(--brand-accent); }
 .project-card__impact strong { font-weight: 600; }
 
-/* Escopo: rótulo mono + pílulas preenchidas (sem contorno), na base do card */
-.project-card__scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 16px; }
-.project-card__scope-label { color: var(--text-soft); font-family: var(--font-mono); font-size: .6875rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
-.project-card__stack { display: flex; flex-wrap: wrap; gap: 6px; }
-.project-card__stack li {
-  padding: 4px 10px;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
-  color: var(--ink);
-  font-family: var(--font-mono); font-size: .75rem; font-weight: 500; letter-spacing: .01em; line-height: 1.4; white-space: nowrap;
-  font-feature-settings: "zero" 1, "ss01" 1;
-}
-
-/* Vídeo: fica por cima da imagem, na mesma moldura, e aparece suavemente enquanto toca (some ao pausar, voltando a
-   imagem). Centralizado: o vídeo 16:10 preenche a moldura 4:3 cortando só as sobras das laterais. */
-.project-card__media[data-video-src] { cursor: pointer; }
-.project-card__media[data-video-src]:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
-.project-card__video {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center top;
-  background: var(--surface);
-  opacity: 0; transition: opacity 300ms var(--ease-snappy);
-  pointer-events: none;
-}
-.project-card__video.is-playing { opacity: 1; }
-
 
 @media (max-width: 1200px) {
   .projects__grid { grid-template-columns: minmax(240px, 1fr) minmax(0, 2.7fr); }   /* telas médias: cards um pouco mais largos, etiquetas numa linha */
@@ -1050,6 +1034,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
   .projects__grid { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
   .projects__intro { gap: 16px; }
   .project-card { flex-basis: min(88%, 420px); }
+  .project-card__head { min-height: 2.9rem; }   /* título em 2 linhas no celular: todas as imagens começam na mesma altura */
 }
 
 /* --------------------------------------------------------------------------
@@ -1425,6 +1410,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 @media (max-width: 640px) {
   .hero__cta .btn { flex: 1 1 100%; }
+  .projects__filter { gap: 6px; }
+  .projects__chip { padding: 0 12px; font-size: .875rem; }   /* as 4 categorias numa linha só */
   .hero__tab { flex: 1; min-height: 44px; padding: 0 10px; gap: 8px; font-size: 1rem; }
   .footer__grid { grid-template-columns: minmax(0, 1fr); }
 }
