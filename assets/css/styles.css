@@ -1,0 +1,1476 @@
+/* ==========================================================================
+   @Viniciuk8s — portfólio de aplicativos mobile, sites modernos e automação residencial
+   --------------------------------------------------------------------------
+   Sumário
+     1. Design tokens (cores, tipografia, espaçamento, movimento)
+     2. Base e reset
+     3. Utilitários e botões
+     4. Header (logo · âncoras · tema · hambúrguer)
+     5. Hero — aplicativos mobile (tela inicial)
+     6. Título digitado (hero)
+     7. Seções
+     8. Soluções (quick-links) · ícones de serviço
+     9. Portfólio (cards em faixa horizontal)
+    10. Sobre mim · Orçamento (formulário)
+    11. Revelação ao rolar
+    12. FAQ (acordeão compacto)
+    13. Footer
+    14. Responsivo · revelação no scroll · alto contraste
+    15. Acessibilidade de movimento
+   Tema ESCURO como padrão (<html data-theme="dark">, bloco ":root[data-theme="dark"]" logo abaixo dos tokens); o
+   botão de tema do header troca para o CLARO. Fundos grafite (escuro) e branco (claro), com o destaque no ciano do
+   React (#61DAFB):
+     · escuro: fundo grafite #191919, cards #212121, superfícies #2A2A2A, filetes #303030, texto #FAF7F5 e #A89E96;
+       claro: fundo branco #FFFFFF, cards #FAF8F6, superfícies #F3EFEA, filetes #E6DFD8, texto em grafite #2D2D2D e #5C5C5C;
+     · tipografia: títulos em Space Grotesk (700), texto em Inter (peso 400 no escuro e 450 no claro, para a mesma
+       nitidez nos dois fundos) e rótulos/metadados em JetBrains Mono, numa escala fluida (--text-hero, --text-h2,
+       --text-h3, --text-lead);
+     · botões em contorno: fundo da própria página, borda fina, texto no tom principal e ícone no destaque em
+       traço fino; no hover a borda clareia e o fundo acende de leve;
+     · destaque ciano: #8FE6FD → #61DAFB → #38BDE0 no escuro, #149ECA → #0E8FB8 → #087EA4 no claro — no "@" e no "8" do logo, na
+       palavra-chave dos títulos e em TODOS os ícones; no menu do header o ícone do FAQ fica em cinza
+       e acendem no destaque no hover e na seção em leitura;
+     · ícones: Tabler Icons (outline, traço de 2px no grid 24×24), no sprite do index.html;
+     · logo: "@Viniciuk8s" em Space Grotesk, com o "8" no destaque; header na mesma cor do fundo da página;
+     · botões com cantos arredondados de 12px; as setas do portfólio são redondas;
+     · SEM sombras: profundidade por bordas finas (o celular 3D do hero mantém as
+       próprias cores e o reflexo sutil no vidro); os cards do portfólio não têm borda nem fundo (imersão no body);
+     · MICROINTERAÇÕES com física calibrada (tokens de movimento na seção 1): hover rápido na entrada (200ms) e
+       mais suave na saída (320ms); botões sobem 1px com micro-escala de 1,5% e "afundam" no clique (scale .97, 80ms);
+       a seta dos botões avança com um leve overshoot; links do rodapé com sublinhado direcional (entra pela esquerda, sai
+       pela direita) e atenuação dos vizinhos no menu e no rodapé. Só transform e opacity são animados (GPU);
+       todo :hover fica em @media (hover: hover) and (pointer: fine) — no toque não "gruda";
+     · título do hero digitado como num terminal, com cursor piscando no fim.
+   Fontes auto-hospedadas em assets/fonts (SIL OFL 1.1).
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Design tokens — altere aqui para mudar a identidade do site inteiro
+   -------------------------------------------------------------------------- */
+:root {
+  color-scheme: light;                      /* barras de rolagem e controles nativos claros */
+
+  /* Tema CLARO (alternativo; o escuro é o padrão, logo abaixo).
+     Grafite (primária): cursor do título, foco, links no hover e "pular para o conteúdo" */
+  --primary: #2D2D2D;                       /* text-main: grafite escuro (13.8:1 no branco) */
+  --primary-text: #2D2D2D;                  /* links no hover */
+  --primary-soft: rgb(45 45 45 / .04);      /* fundos sutis (hover de itens e botões) */
+  --primary-tint: color-mix(in srgb, var(--g2) 18%, transparent);   /* seleção de texto: tom bem claro do destaque */
+  --primary-line: rgb(45 45 45 / .3);       /* bordas em destaque */
+  --on-primary: #FFFFFF;                    /* texto sobre o grafite */
+
+  /* Fundos e bordas */
+  --bg: #FFFFFF;                            /* bg-primary: fundo de toda a página (e do header) */
+  --bg-alt: #FAF8F6;                        /* bg-card: painéis (FAQ, cards, campos) */
+  --surface: #F3EFEA;                       /* bg-card-hover: placeholders de imagem */
+  --border: #E6DFD8;                        /* border-color: filetes entre seções */
+  --border-strong: #E6DFD8;                 /* border-color: contornos de cards, botões e divisórias */
+  --border-hover: rgb(8 126 164 / .3);      /* border-glow */
+
+  /* Texto */
+  --ink: #2D2D2D;                           /* text-main: títulos em grafite escuro (13.8:1), mais suave que o preto */
+  --text: #5C5C5C;                          /* text-muted: corpo em grafite médio (6.7:1) */
+  --text-soft: #5C5C5C;                     /* apoio e ícones */
+  /* DESTAQUE — ciano do React em tons fechados: o #61DAFB puro tem só 1.6:1 no branco, então o tema claro usa a mesma
+     família mais escura — #149ECA → #0E8FB8 → #087EA4 em ícones e títulos (3.1 · 3.7 · 4.6:1 no branco, acima dos 3:1
+     pedidos para ícones e textos grandes). Em texto pequeno (links do FAQ, item ativo do menu) usa o #087EA4 (4.6:1,
+     o mesmo dos links do react.dev no tema claro), acima dos 4.5:1 pedidos (WCAG AA). */
+  --g1: #149ECA; --g2: #0E8FB8; --g3: #087EA4;   /* paradas do gradiente (ícones do sprite e textos) */
+  --brand-accent: #149ECA;                  /* tech-primary */
+  --accent-text: #087EA4;                   /* tech-primary-hover: destaque em texto corrido (4.6:1) */
+  /* Áreas cheias (ícone da notificação, avatar): ciano fechado com texto branco (cta-text) — 4.6 e 6.9:1 */
+  --grad-accent-fill: linear-gradient(135deg, #087EA4, #06627F);
+  --on-accent: #FFFFFF;
+  --danger: #DC2626;                        /* erros de formulário (4.8:1 no branco) */
+  /* Gradiente do destaque em TEXTO (o mesmo do #g-icon no sprite do index.html) — palavra-chave dos títulos e o
+     "8" do logo: 135°, do canto superior esquerdo ao inferior direito */
+  --grad-accent-text: linear-gradient(135deg, var(--g1) 0%, var(--g2) 50%, var(--g3) 100%);
+
+  /* Tipografia (auto-hospedada em assets/fonts) */
+  --font-display: "Space Grotesk", system-ui, sans-serif;                              /* títulos */
+  --font-body: "Inter", system-ui, -apple-system, sans-serif;                          /* texto */
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;               /* metadados e rótulos */
+  /* Escala fluida (modular scale) */
+  --text-hero: clamp(2rem, 3.5vw + 1rem, 3.5rem);
+  --text-h2: clamp(1.75rem, 2.5vw + 1rem, 2.5rem);
+  --text-h3: clamp(1.2rem, 1.2vw + .8rem, 1.5rem);
+  --text-lead: clamp(1.05rem, .5vw + .9rem, 1.2rem);
+  --text-sm: .875rem;
+  --text-mono: .8125rem;
+  --fs-nav: 1rem;
+  /* Ajuste óptico de peso: no fundo branco o texto ganha um pouco de densidade (o escuro usa 400, abaixo) */
+  --body-weight: 450;
+
+  /* Espaçamento, raios e layout */
+  --container: 1240px;
+  --gutter: clamp(20px, 5vw, 48px);
+  --section-y: clamp(5rem, 10vw, 8rem);
+  --header-h: 72px;                         /* altura da barra */
+  --header-pt: 16px;                        /* respiro acima da barra */
+  --header-total: calc(var(--header-h) + var(--header-pt));
+  --radius: 16px;
+  --radius-card: 20px;
+  --radius-btn: 12px;                       /* botões: cantos arredondados (estilo da referência) */
+  --radius-pill: 999px;
+
+  /* Movimento — curvas de física natural e tempos calibrados (nada de ease/linear genéricos) */
+  --ease-out-expo: cubic-bezier(.16, 1, .3, 1);    /* spring out: hover, elevação de cards, entradas */
+  --ease-out: cubic-bezier(.22, 1, .36, 1);        /* saída rápida e pouso suave: painéis e revelação ao rolar */
+  --ease-snappy: cubic-bezier(.4, 0, .2, 1);       /* micro-snap: cor, borda e opacidade */
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);  /* overshoot sutil: SÓ ícones que se movem dentro de botões */
+  --dur-press: 80ms;                               /* clique (:active): resposta imediata */
+  --dur-fast: 150ms;                               /* troca de cor, borda e opacidade */
+  --dur-in: 200ms;                                 /* entrada do hover: rápida e responsiva */
+  --dur-out: 320ms;                                /* saída do hover (mouse leave): um pouco mais suave */
+  --dur-base: 280ms;                               /* sublinhados, ícones e acordeão */
+  --dur-menu: 300ms;                               /* painel do menu mobile */
+  --btn-highlight: rgb(255 255 255 / .2);          /* brilho especular de 1px no topo dos botões */
+}
+
+/* Tema ESCURO, o PADRÃO da página (<html data-theme="dark">; o botão do header troca para o
+   claro): fundo grafite #191919 (cards e superfícies um e dois tons acima), texto #FAF7F5 (16.5:1) e #A89E96
+   (6.7:1), destaque no ciano do React: #8FE6FD (12.5:1) → #61DAFB (10.8:1) → #38BDE0 (8:1). Nas áreas cheias de
+   ciano o texto é escuro (cta-text #0A0807, 12:1). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #FAF7F5; --primary-text: #FAF7F5;
+  --primary-soft: rgb(250 247 245 / .05); --primary-tint: rgb(97 218 251 / .28); --primary-line: rgb(250 247 245 / .3);
+  --on-primary: #191919;
+  --bg: #191919; --bg-alt: #212121; --surface: #2A2A2A;
+  --border: #303030; --border-strong: #303030; --border-hover: rgb(97 218 251 / .45);
+  --ink: #FAF7F5; --text: #A89E96; --text-soft: #A89E96;
+  --g1: #8FE6FD; --g2: #61DAFB; --g3: #38BDE0;
+  --brand-accent: #61DAFB; --accent-text: #61DAFB;
+  --grad-accent-fill: linear-gradient(135deg, #8FE6FD, #61DAFB);
+  --on-accent: #0A0807;
+  --danger: #F87171;                        /* erros de formulário (6.4:1 no #191919) */
+  --body-weight: 400;                       /* texto claro no fundo escuro já "brilha": peso normal */
+}
+/* Paradas dos gradientes do sprite (index.html) seguem o tema */
+#g-icon stop:nth-child(1) { stop-color: var(--g1); }
+#g-icon stop:nth-child(2) { stop-color: var(--g2); }
+#g-icon stop:nth-child(3) { stop-color: var(--g3); }
+
+/* --------------------------------------------------------------------------
+   2. Base e reset
+   -------------------------------------------------------------------------- */
+/* Fontes variáveis auto-hospedadas (Fontsource, subconjunto latino — já cobre o português; SIL OFL 1.1): carregam
+   do próprio site, sem requisição ao Google Fonts, e com font-display: swap o texto aparece na hora (protege o LCP). */
+@font-face { font-family: "Space Grotesk"; src: url("../fonts/space-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 300 700; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Inter"; src: url("../fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "JetBrains Mono"; src: url("../fonts/jetbrains-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 800; font-style: normal; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-total) + 16px);
+  -webkit-text-size-adjust: 100%;
+}
+html.is-locked { overflow: hidden; }   /* menu mobile aberto: trava a rolagem (só no <html>; no <body> também quebraria o header sticky) */
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: var(--body-weight);
+  line-height: 1.65;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1;   /* Inter: dígitos abertos e "a"/"g" geométricos de um andar */
+}
+/* Títulos: quebra equilibrada e tracking negativo */
+h1, h2, h3 { margin: 0; color: var(--ink); font-family: var(--font-display); font-weight: 700; line-height: 1.15; letter-spacing: -.025em; text-wrap: balance; }
+/* Títulos principais (hero e seções): entrelinha e tracking mais fechados */
+.hero__title, .projects__title, .about__title, .quote__title, .faq__title { line-height: 1.08; letter-spacing: -.035em; }
+/* Parágrafos: largura ideal de leitura (65 caracteres) e fim de parágrafo sem palavra órfã */
+p { margin: 0; max-width: 65ch; text-wrap: pretty; }
+ul, ol { margin: 0; padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+img, svg { display: block; max-width: 100%; }
+img { height: auto; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+::selection { background: var(--primary-tint); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }   /* anel duplo: borda do elemento, respiro de 3px e o anel no destaque (só teclado) */
+
+/* Ícones SVG (Tabler Icons): traço, herdam a cor do texto. Marcas usam fill (definido no próprio <symbol>). */
+.icon { width: 1.25em; height: 1.25em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* --------------------------------------------------------------------------
+   3. Utilitários e botões
+   -------------------------------------------------------------------------- */
+.container { width: 100%; max-width: calc(var(--container) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+
+/* Só para leitor de tela e SEO (títulos de seção ocultos) */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden; clip: rect(0 0 0 0);
+  white-space: nowrap; border: 0;
+}
+
+/* Palavra-chave do título: no gradiente do destaque (o mesmo dos ícones, em tons de ciano).
+   box-decoration-break: clone → se a palavra quebrar em duas linhas, cada linha recebe o gradiente inteiro.
+   O texto continua selecionável e legível por leitores de tela; sem suporte a background-clip, fica no tom-base. */
+.text-primary { color: var(--brand-accent); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .text-primary {
+    background: var(--grad-accent-text);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+    color: transparent;
+  }
+}
+
+/* Link "pular para o conteúdo" — visível só no foco do teclado */
+.skip-link { position: absolute; top: -100px; left: 16px; z-index: 200; padding: 10px 16px; border-radius: var(--radius-btn); background: var(--primary); color: var(--on-primary); font-weight: 600; }
+.skip-link:focus { top: 16px; }
+
+/* Elementos clicáveis com resposta tátil (botões, setas, redes, tema e hambúrguer).
+   Assimetria temporal: --dur vale a SAÍDA (320ms); no :hover vira a ENTRADA (200ms) — a transição usa sempre a
+   duração do estado de destino. Só transform anima o movimento; cor e borda usam o micro-snap. */
+.btn, .projects__arrow, .about__social-link, .theme-toggle, .menu-toggle {
+  --dur: var(--dur-out);
+  transition: transform var(--dur) var(--ease-out-expo),
+              background-color var(--dur-fast) var(--ease-snappy),
+              border-color var(--dur-fast) var(--ease-snappy),
+              color var(--dur-fast) var(--ease-snappy),
+              opacity var(--dur-fast) var(--ease-snappy);
+}
+/* Clique (mouse ou toque): "afunda" na hora */
+:is(.btn, .about__social-link, .theme-toggle, .menu-toggle, .projects__arrow:not(:disabled)):active {
+  transform: translateY(0) scale(.97); transition-duration: var(--dur-press);
+}
+
+/* Botões em contorno: fundo da própria página, borda fina, cantos de 12px, texto no tom principal e seta no
+   gradiente do destaque. Principal (.btn--primary): borda no brilho do destaque. Secundário (.btn sem modificador): borda
+   neutra. Hover: sobe 1px com micro-escala de 1,5% (sem distorcer a tipografia), a borda clareia, o fundo acende de
+   leve, o brilho especular do topo se intensifica e a seta avança 3px — na diagonal (↗) quando o link abre fora do
+   site. O principal ainda segue levemente o cursor (efeito magnético, main.js: propriedade translate, que não
+   briga com o transform do hover). */
+.btn {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: inline-flex; align-items: center; justify-content: center; gap: .55em;
+  min-height: 44px; padding: .7rem 1.35rem;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+  background: transparent; color: var(--ink);
+  font-weight: 500; line-height: 1.2; white-space: nowrap;
+  cursor: pointer;
+  transform: translateZ(0);                  /* camada própria na GPU: hover e clique sem repintar a página */
+}
+/* Brilho especular: filete de 1px no topo, pré-renderizado — só a opacidade anima (não o box-shadow) */
+.btn::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 1px 0 0 var(--btn-highlight);
+  opacity: .5;
+  transition: opacity var(--dur) var(--ease-snappy);
+}
+.btn .icon { stroke-width: 1.5; stroke: url(#g-icon) var(--brand-accent); transition: transform var(--dur-base) var(--ease-spring); }
+.btn--primary { border-color: var(--border-hover); }   /* um tom mais visível que o secundário */
+.btn--lg { min-height: 52px; padding: .85rem 1.625rem; font-size: 1.0625rem; }
+
+/* Botão de ícone redondo (setas do portfólio, seção 10) */
+.projects__arrow { display: grid; place-items: center; flex: none; border-radius: 50%; }
+.projects__arrow .icon { transition: transform var(--dur-base) var(--ease-spring); }
+
+@media (hover: hover) and (pointer: fine) {
+  :is(.btn, .projects__arrow, .about__social-link, .theme-toggle, .menu-toggle):hover { --dur: var(--dur-in); }
+  .btn:hover { border-color: var(--text-soft); background: var(--primary-soft); transform: translateY(-1px) scale(1.015); }
+  .btn--primary:hover { border-color: var(--brand-accent); }
+  .btn:hover::before { opacity: 1; }
+  .btn:not([target="_blank"]):hover .icon { transform: translateX(3px); }   /* ação na própria página → */
+  .btn[target="_blank"]:hover .icon { transform: translate(2px, -2px); }    /* link externo ↗ */
+  /* Setas do portfólio: no hover, fundo na cor primária (destaque) e a seta no tom de contraste (cta-text) */
+  .projects__arrow:hover:not(:disabled) { border-color: var(--brand-accent); background: var(--brand-accent); transform: translateY(-1px) scale(1.015); }
+  .projects__arrow:hover:not(:disabled) .icon { stroke: var(--on-accent); }
+  [data-projects-prev]:hover:not(:disabled) .icon { transform: translateX(-2px); }
+  [data-projects-next]:hover:not(:disabled) .icon { transform: translateX(2px); }
+}
+
+/* --------------------------------------------------------------------------
+   4. Header — fixo no topo (sticky), branco translúcido
+   -------------------------------------------------------------------------- */
+.site-header {
+  position: sticky; top: 0; z-index: 100;   /* sticky também é o contexto do painel mobile */
+  height: var(--header-total);
+  padding-top: var(--header-pt);
+}
+/* Fundo na mesma cor do body (sólido, sem filete nem transparência), num pseudo-elemento atrás do conteúdo */
+.site-header::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--bg);
+}
+.header__inner { display: flex; align-items: center; gap: 32px; height: 100%; }
+
+/* Logo: o nome "@Viniciuk8s" em grafite, com o "8" (e, no header, o "@") no gradiente do destaque */
+.logo { display: inline-flex; align-items: center; flex: none; }
+.logo__text { color: var(--ink); font-family: var(--font-display); font-size: 1.375rem; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; }
+.logo__accent { color: var(--brand-accent); }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .logo__accent { background: var(--grad-accent-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
+}
+
+/* Menu (desktop): links à esquerda (o FAQ no fim da lista, à direita) | tema.
+   As zonas do painel mobile (.drawer__top / .drawer__foot) somem como caixas (display: contents) e os filhos entram
+   direto na fila; o selo "Disponível" e as redes sociais ficam só no painel mobile. */
+.header__menu { display: flex; flex: 1; align-items: center; gap: 16px; min-width: 0; }
+.drawer__top, .drawer__foot { display: contents; }
+.primary-nav { flex: 1; min-width: 0; order: 1; }
+.theme-toggle { order: 2; }
+.status-badge, .drawer__social, .menu-backdrop { display: none; }
+
+/* Âncoras das seções: texto em tom de apoio; no hover (sem fundo) o texto acende em grafite; a seção em leitura
+   (scroll spy) fica com o texto no destaque. O FAQ tem ícone (outline): cinza, acende no gradiente no hover e na
+   seção em leitura */
+.primary-nav__list { display: flex; align-items: center; gap: 4px; }
+.primary-nav__end { margin-left: auto; }       /* FAQ no fim da fila, junto do tema */
+.nav-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 40px; padding-inline: 14px;
+  white-space: nowrap;                       /* rótulos do menu nunca quebram em duas linhas */
+  border-radius: var(--radius-btn);
+  color: var(--text-soft);
+  font-size: var(--fs-nav); font-weight: 500; letter-spacing: -.005em;
+  transition: color var(--dur-fast) var(--ease-snappy), opacity var(--dur-base) var(--ease-snappy);
+}
+.nav-link__icon { width: 1.125em; height: 1.125em; stroke-width: 1.8; }
+.nav-link[aria-current="true"] { color: var(--accent-text); }   /* seção em leitura: texto no destaque */
+.nav-link[aria-current="true"] .nav-link__icon { stroke: url(#g-icon) var(--brand-accent); }
+
+/* Sublinhado direcional (links do rodapé): parado, a origem fica à DIREITA; no hover passa para a ESQUERDA — a linha
+   entra pela esquerda e, ao sair o mouse, recolhe pela direita, num movimento contínuo. Só transform (GPU).
+   O menu do header não tem sublinhado: a seção em leitura fica só com o texto no destaque. */
+.footer__col a::after, .footer__bottom a::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
+  height: 1.5px; border-radius: 1px;
+  background: currentColor;
+  transform: scaleX(0); transform-origin: bottom right;
+  transition: transform var(--dur-base) var(--ease-out-expo);
+  pointer-events: none;
+}
+.footer__col a, .footer__bottom a { position: relative; }
+
+@media (hover: hover) and (pointer: fine) {
+  .nav-link:hover { color: var(--ink); }
+  .nav-link:hover .nav-link__icon { stroke: url(#g-icon) var(--brand-accent); }
+  :is(.footer__col a, .footer__bottom a):hover::after { transform: scaleX(1); transform-origin: bottom left; }
+  /* Atenuação dos vizinhos: o link sob o mouse fica em 100% e os demais da mesma lista caem para 55% */
+  .primary-nav__list:has(.nav-link:hover) .nav-link:not(:hover),
+  .footer__col ul:has(a:hover) a:not(:hover) { opacity: .55; }
+}
+
+/* Botão de tema (claro/escuro), depois do FAQ: só o ícone — sem fundo nem borda; cinza, acende no
+   hover. Tema claro: lua (ativa o escuro) · tema escuro: sol (volta ao claro) */
+.theme-toggle {
+  display: grid; place-items: center; flex: none;
+  width: 40px; height: 40px;
+  border-radius: var(--radius-btn);
+  color: var(--text);
+}
+.theme-toggle .icon { width: 1.3rem; height: 1.3rem; stroke-width: 1.75; transition: transform var(--dur-base) var(--ease-spring); }
+@media (hover: hover) and (pointer: fine) {
+  .theme-toggle:hover { color: var(--ink); transform: translateY(-1px); }
+  .theme-toggle:hover .icon { transform: rotate(-15deg); }   /* sol/lua giram de leve, com overshoot */
+}
+.theme-toggle__sun, :root[data-theme="dark"] .theme-toggle__moon { display: none; }
+:root[data-theme="dark"] .theme-toggle__sun { display: block; }
+/* Troca de tema suave (main.js): fusão das duas versões da página com View Transitions; nos navegadores sem
+   esse recurso, transição das cores durante a troca */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: var(--ease-snappy); }
+.is-theme-fading, .is-theme-fading *, .is-theme-fading *::before, .is-theme-fading *::after {
+  transition: background-color .45s var(--ease-snappy), color .45s var(--ease-snappy), border-color .45s var(--ease-snappy),
+              fill .45s var(--ease-snappy), stroke .45s var(--ease-snappy) !important;
+}
+
+/* Botão hambúrguer (somente mobile): 44×44px, acima do painel aberto — as 3 linhas viram o X de fechar */
+.menu-toggle {
+  position: relative; z-index: 3;
+  display: none; flex-direction: column; justify-content: center; align-items: center; gap: 5px;
+  width: 44px; height: 44px; margin-left: auto;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+  background: transparent;
+}
+@media (hover: hover) and (pointer: fine) {
+  .menu-toggle:hover { border-color: var(--text-soft); background: var(--primary-soft); }
+}
+.menu-toggle[aria-expanded="true"] { border-color: var(--primary-line); }
+.menu-toggle__bar { display: block; width: 18px; height: 2px; border-radius: 2px; background: var(--ink); transition: transform var(--dur-menu) var(--ease-out-expo), opacity var(--dur-fast) var(--ease-snappy); }
+.menu-toggle[aria-expanded="true"] .menu-toggle__bar:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-toggle[aria-expanded="true"] .menu-toggle__bar:nth-child(2) { opacity: 0; }
+.menu-toggle[aria-expanded="true"] .menu-toggle__bar:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/* --------------------------------------------------------------------------
+   5. Hero — três painéis (Mobile · Sites · Automação) escolhidos pelas abas em .hero__actions; texto à esquerda,
+   imagens à direita. Header + hero ocupam exatamente a tela inicial.
+   Os painéis ficam na MESMA área do grid (subgrid): os três blocos de texto (.hero__content) têm a mesma altura — a
+   do maior — e o título começa sempre no mesmo ponto; nada pula na troca. Linha 1: texto · linha 2: as abas
+   (.hero__actions) · imagens nas duas linhas, centralizadas.
+   -------------------------------------------------------------------------- */
+.hero {
+  --hero-media-h: clamp(240px, calc(100svh - var(--header-total) - 160px), 520px);   /* altura máx. das imagens */
+  position: relative;
+  display: flex; align-items: center;
+  min-height: calc(100vh - var(--header-total));
+  min-height: calc(100svh - var(--header-total));
+  overflow: hidden;                          /* a escala dos cards não gera rolagem */
+  background: var(--bg);
+}
+/* Palco: 2 colunas (texto | imagens) × 3 linhas (texto | abas | chamadas para ação) */
+.hero__stage {
+  --stage-gap: clamp(32px, 5vw, 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-rows: auto auto auto;
+  column-gap: var(--stage-gap);
+  align-content: center;
+  padding-block: clamp(24px, 6vh, 64px);
+}
+.hero__panel { grid-row: 1 / 4; grid-column: 1 / 3; display: grid; grid-template-columns: subgrid; grid-template-rows: subgrid; }
+.hero__content { grid-row: 1; grid-column: 1; align-self: stretch; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; max-width: 36rem; }
+.hero__title { font-size: var(--text-hero); }
+.hero__text { max-width: 48ch; color: var(--text-soft); font-size: var(--text-lead); }
+
+/* Troca de painel: o que sai esmaece rápido; o que entra cresce por igual (de 96% a 100%, a partir do canto superior
+   esquerdo do texto e do centro das imagens) e aparece em seguida — só opacity e scale (GPU) */
+.hero__panel > * { transition: opacity .25s var(--ease-snappy), scale .25s var(--ease-snappy), visibility 0s linear .25s; }
+.hero__panel > .hero__content { transform-origin: 0 0; }
+.hero__panel:not(.is-active) > * { opacity: 0; visibility: hidden; scale: .96; }
+.hero__panel.is-active > * { opacity: 1; visibility: visible; scale: 1; transition: opacity .5s var(--ease-out) .2s, scale .7s var(--ease-out-expo) .2s, visibility 0s; }
+
+/* Abas (botões Mobile · Sites · Automação), abaixo do texto */
+.hero__actions {
+  position: relative; z-index: 1;
+  grid-row: 2; grid-column: 1; justify-self: start; align-self: start;
+  display: inline-flex; gap: 4px; margin-top: 32px; padding: 4px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+  background: var(--bg-alt);
+}
+.hero:not(.is-ready) .hero__actions { display: none; }   /* sem JS as abas não funcionam: fica só o painel Mobile */
+/* Chamadas para ação da primeira dobra: orçamento (principal) e projetos (secundária) */
+.hero__cta { position: relative; z-index: 1; grid-row: 3; grid-column: 1; display: flex; flex-wrap: wrap; gap: 14px; margin-top: 24px; }
+.hero__tab {
+  --dur: var(--dur-out);
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 44px; padding: 0 26px;
+  border-radius: var(--radius-pill);
+  color: var(--text); font-size: 1.125rem; font-weight: 500; white-space: nowrap;
+  transition: background-color var(--dur-fast) var(--ease-snappy), color var(--dur-fast) var(--ease-snappy), transform var(--dur) var(--ease-out-expo);
+}
+.hero__tab .icon { width: 1.25em; height: 1.25em; stroke-width: 1.8; stroke: url(#g-icon) var(--brand-accent); }
+/* Aba selecionada: pílula cheia no gradiente do destaque, texto e ícone no tom de contraste (≥ 5:1 nos dois temas) */
+.hero__tab[aria-selected="true"] { background: var(--grad-accent-fill); color: var(--on-accent); }
+.hero__tab[aria-selected="true"] .icon { stroke: currentColor; }
+.hero__tab:active { transform: scale(.97); transition-duration: var(--dur-press); }
+.hero__tab:focus-visible { outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .hero__tab:hover { --dur: var(--dur-in); }
+  .hero__tab:not([aria-selected="true"]):hover { background: var(--primary-soft); color: var(--ink); }
+}
+
+/* Imagens (lado direito) — composições 3:2, medidas em cqw (largura da composição): tudo escala como uma imagem */
+.hero__media {
+  --g: 16px;                                 /* espaço entre as imagens */
+  grid-row: 1 / 4; grid-column: 2;
+  align-self: center; justify-self: end;
+  position: relative;
+  width: min(100%, calc(var(--hero-media-h) * 1.5));   /* composição 3:2 → altura ≤ --hero-media-h */
+  container-type: inline-size;
+  aspect-ratio: 3 / 2;
+}
+/* Mobile: celular 3D à esquerda (nas 2 linhas); à direita, a notificação (em cima) e a avaliação ilustrativa (embaixo) */
+.hero__media--mobile { display: grid; grid-template-columns: 40fr 60fr; grid-template-rows: 1fr 1fr; gap: var(--g); }
+.hero__media--mobile .hero__img--main { grid-row: span 2; }
+/* Sites: o notebook 3D nos 84% da esquerda e, sobreposto no canto inferior direito, o tablet 3D com o mesmo site */
+.hero__media--sites .hero__img--base { --lw: calc(100cqw * .84 / 1.17); position: absolute; top: 0; left: 0; width: 84%; }
+.hero__media--sites .hero__img--overlay { position: absolute; right: 0; bottom: 0; }
+/* Automação: painel ilustrativo da casa conectada em HTML — saudação e cenas direto sobre a página; só os cards
+   têm fundo (bg-card + filete), então o painel se funde ao hero nos dois temas. Cada card tem a cor do seu tipo
+   (--c): ícone num selo translúcido, rótulo, valor em destaque e um detalhe técnico. Medidas em em, a partir de
+   uma fonte em cqw: o painel inteiro escala como uma imagem. */
+.home {
+  --c: var(--brand-accent);
+  height: 100%;
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 1.1em;
+  color: var(--text); font-size: calc(100cqw * .0185); line-height: 1.3;
+}
+.home__head { display: flex; justify-content: space-between; align-items: flex-start; gap: 1em; }
+.home__head p { display: flex; flex-direction: column; gap: .3em; max-width: none; }
+.home__hello { color: var(--ink); font-family: var(--font-display); font-size: 2.1em; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; }
+.home__sub { color: var(--text-soft); font-size: .95em; }
+.home__hub { display: inline-flex; align-items: center; gap: .55em; flex: none; padding: .5em .95em; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--ink); font-size: .9em; font-weight: 600; }
+.home__dot { width: .6em; height: .6em; flex: none; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 .22em rgb(34 197 94 / .18); }
+.home__dot--warn { background: #F59E0B; box-shadow: 0 0 0 .22em rgb(245 158 11 / .18); }
+.home__scenes { display: flex; gap: .6em; }
+.home__scenes li { padding: .55em 1.15em; border: 1px solid var(--border-strong); border-radius: 999px; color: var(--text); font-size: .92em; font-weight: 600; white-space: nowrap; }
+.home__scenes li.is-on { border-color: transparent; background: var(--grad-accent-fill); color: var(--on-accent); }
+
+.home__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: .9em; }
+.home__card {
+  display: flex; flex-direction: column; gap: .35em; min-height: 0; overflow: hidden;
+  padding: 1.05em 1.1em;
+  border: 1px solid var(--border-strong); border-radius: 1.3em;
+  background: var(--bg-alt);
+}
+.home__top { display: flex; justify-content: space-between; align-items: center; margin-bottom: auto; padding-bottom: .5em; }
+.home__ico { display: grid; place-items: center; width: 2.5em; height: 2.5em; border-radius: 50%; background: color-mix(in srgb, var(--c) 16%, transparent); color: var(--c); }
+.home__ico .icon { width: 1.35em; height: 1.35em; stroke-width: 2; }
+.home__tag { padding: .25em .65em; border-radius: 999px; background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--c); font-size: .8em; font-weight: 600; white-space: nowrap; }
+.home__tag--good { --c: #16A34A; }
+:root[data-theme="dark"] .home__tag--good { --c: #4ADE80; }
+.home__switch { position: relative; width: 2.6em; height: 1.5em; border-radius: 999px; background: var(--grad-accent-fill); }
+.home__switch::after { content: ""; position: absolute; top: .2em; right: .2em; width: 1.1em; height: 1.1em; border-radius: 50%; background: #FFFFFF; }
+.home__label { color: var(--text-soft); font-size: .88em; }
+.home__value { color: var(--ink); font-family: var(--font-display); font-size: 1.9em; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; }
+.home__meta { color: var(--text-soft); font-size: .8em; }
+.home__bar { display: block; height: .45em; margin-top: .35em; border-radius: 999px; background: var(--surface); overflow: hidden; }
+.home__bar span { display: block; height: 100%; border-radius: inherit; background: var(--grad-accent-fill); }
+.home__chart { display: flex; align-items: flex-end; gap: .35em; height: 2.6em; margin-top: .3em; }
+.home__chart span { flex: 1; height: calc(var(--h) * 100%); border-radius: .3em; background: var(--surface); }
+.home__chart span:last-child { background: var(--grad-accent-fill); }
+.home__sensors { display: grid; gap: .45em; margin-top: .2em; color: var(--ink); font-size: .85em; }
+.home__sensors li { display: flex; align-items: center; gap: .6em; }
+/* Câmera: imagem ao vivo (cena da garagem em tons escuros, nos dois temas) com selo "Ao vivo" e horário */
+.home__card--cam { gap: .3em; }
+.home__feed { position: relative; flex: 1; min-height: 0; margin: -.35em -.4em .45em; overflow: hidden; border-radius: .9em; background: linear-gradient(160deg, #3A302A, #14110F); }
+.home__feed svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.home__live { position: absolute; top: .6em; left: .6em; display: inline-flex; align-items: center; gap: .4em; padding: .25em .6em; border-radius: 999px; background: rgb(0 0 0 / .55); color: #FFFFFF; font-size: .72em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.home__live span { width: .55em; height: .55em; border-radius: 50%; background: #EF4444; }
+.home__time { position: absolute; right: .7em; bottom: .55em; color: rgb(255 255 255 / .8); font-family: var(--font-mono); font-size: .72em; font-variant-numeric: tabular-nums; }
+/* Telas dos aparelhos: a imagem preenche o vidro */
+:is(.phone__screen, .laptop__screen, .tablet__screen) > img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%; object-fit: cover;
+}
+
+/* Celular 3D — perfil fino dos iPhones atuais: proporção 1 : 2,06, cantos de 16% da largura, bordas pretas de
+   2,8% (tela "de borda a borda") e Dynamic Island. Visto um pouco de lado: rotateY(-20deg) mostra a lateral
+   direita, feita de 8 camadas com o contorno do aparelho empilhadas para trás (translateZ), sem box-shadow. */
+.phone {
+  --pw: calc(100cqw / 1.5 * .92 / 2.06);     /* largura do aparelho: 92% da altura da composição */
+  --pr: calc(var(--pw) * .16);               /* cantos */
+  --bz: calc(var(--pw) * .028);              /* borda preta em volta da tela */
+  --pt: calc(var(--pw) * .11);               /* espessura (~7,8 mm) */
+  display: grid; place-items: center;
+  margin: 0;
+  perspective: calc(var(--pw) * 7);
+  pointer-events: none;
+}
+.phone__body {
+  position: relative;
+  width: var(--pw); height: calc(var(--pw) * 2.06);
+  transform-style: preserve-3d;
+  transform: rotateY(-20deg) rotateX(3deg);
+}
+.phone__edge, .phone__front { position: absolute; inset: 0; border-radius: var(--pr); }
+/* Laterais: camadas no tom do alumínio/titânio, com reflexo claro perto da borda direita (a que aparece) */
+.phone__edge {
+  transform: translateZ(calc(var(--pt) * var(--l) / -8));
+  background: linear-gradient(90deg, #3A3A3C, #5E5E62 70%, #A2A2A6 93%, #6B6B6F);
+}
+.phone__front {
+  padding: var(--bz);
+  border: calc(var(--pw) * .006) solid #7A7A7E;   /* aro de metal visto de frente */
+  background: #050505;
+}
+.phone__screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--pr) - var(--bz)); background: #000; }
+.phone__island {                             /* Dynamic Island */
+  position: absolute; top: calc(var(--pw) * .03); left: 50%; translate: -50% 0;
+  width: calc(var(--pw) * .3); height: calc(var(--pw) * .088);
+  border-radius: 999px; background: #000;
+}
+.phone__screen::after {                      /* reflexo suave no vidro */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .1) 42%, rgb(255 255 255 / .03) 55%, transparent 64%);
+}
+
+/* Notificação push: barra de status + cartão translúcido com o ícone do app (sobre um fundo de tela de bloqueio) */
+.notice, .review { font-size: calc(100cqw * .019); line-height: 1.35; }
+.notice {
+  display: flex; flex-direction: column; justify-content: center; gap: 1em;
+  padding: 1.2em 1.4em;
+  overflow: hidden;
+  border: 1px solid var(--border-strong); border-radius: var(--radius);
+  background: linear-gradient(160deg, #FAF8F6, #F3EFEA);
+  color: var(--text);
+}
+.notice__bar { display: flex; justify-content: space-between; align-items: center; color: var(--ink); font-weight: 600; }
+.notice__status { width: 4.4em; height: 1em; fill: currentColor; }
+.notice__card {
+  position: relative;
+  display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: .9em;
+  padding: .9em 1em;
+  border: 1px solid rgb(45 45 45 / .06); border-radius: 1.3em;
+  background: rgb(255 255 255 / .55);
+}
+.notice__card::after {                       /* uma segunda notificação empilhada, aparecendo por baixo */
+  content: ""; position: absolute; left: 7%; right: 7%; top: 100%; height: .6em;
+  border-radius: 0 0 1em 1em; background: rgb(45 45 45 / .05);
+}
+.notice__icon {                              /* ícone do app */
+  display: grid; place-items: center;
+  width: 2.8em; height: 2.8em; border-radius: .75em;
+  background: var(--grad-accent-fill);
+  color: var(--on-accent);
+}
+.notice__icon .icon { width: 1.5em; height: 1.5em; stroke-width: 2; }
+:root[data-theme="dark"] .notice { background: linear-gradient(160deg, #2A2A2A, #212121); }
+:root[data-theme="dark"] .notice__card { border-color: rgb(255 255 255 / .1); background: rgb(255 255 255 / .07); }
+:root[data-theme="dark"] .notice__card::after { background: rgb(255 255 255 / .05); }
+.notice__head { display: flex; justify-content: space-between; color: var(--text-soft); font-size: .85em; letter-spacing: .06em; text-transform: uppercase; }
+.notice__title { color: var(--ink); font-weight: 600; }
+.notice__text { color: var(--text); }
+
+/* Avaliação ilustrativa: sem fundo nem borda — perfil, estrelas e comentário direto sobre a página */
+.review { display: flex; flex-direction: column; justify-content: center; gap: .7em; padding: 0 .4em; color: var(--ink); }
+.review__who { display: flex; align-items: center; gap: .8em; }
+.review__who p { display: flex; flex-direction: column; }
+.review__avatar {
+  display: grid; place-items: center; flex: none;
+  width: 2.8em; height: 2.8em; border-radius: 50%;
+  background: var(--grad-accent-fill);
+  color: var(--on-accent); font-weight: 600; font-size: .95em;
+}
+.review__name { font-weight: 600; }
+.review__meta { color: var(--text-soft); font-size: .85em; }
+.review__stars { display: flex; gap: .15em; color: var(--brand-accent); }
+.review__stars .icon { width: 1.2em; height: 1.2em; fill: currentColor; }
+.review__text { color: var(--text); }
+
+/* Tablet 3D — desenho dos Galaxy Tab atuais, na horizontal (proporção 1,53 : 1): tela 16:10 com bordas pretas
+   finas e iguais (3,4% da largura), câmera frontal no centro da borda longa de cima, cantos arredondados, corpo
+   de ~6 mm e as teclas de volume e liga/desliga na borda de cima. Visto um pouco de cima e virado para o texto,
+   como o notebook; a lateral são 6 camadas empilhadas para trás (translateZ), sem box-shadow. */
+.tablet {
+  --tw: calc(100cqw * .4);                   /* largura do aparelho */
+  --tr: calc(var(--tw) * .045);              /* cantos */
+  --tb: calc(var(--tw) * .034);              /* borda preta em volta da tela */
+  --tt: calc(var(--tw) * .026);              /* espessura */
+  width: var(--tw); height: calc(var(--tw) / 1.534);
+  margin: 0;
+  perspective: calc(var(--tw) * 5);
+  pointer-events: none;
+}
+.tablet__body {
+  position: relative; width: 100%; height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateX(-8deg) rotateY(-18deg);
+}
+.tablet__edge, .tablet__front { position: absolute; inset: 0; border-radius: var(--tr); }
+.tablet__edge {                              /* laterais em alumínio grafite, com reflexo nas bordas */
+  transform: translateZ(calc(var(--tt) * var(--l) / -6));
+  background: linear-gradient(180deg, #A2A2A6, #4A4A4D 14%, #3A3A3C 86%, #6B6B6F), #4A4A4D;
+}
+.tablet__keys {                              /* volume e liga/desliga, aparecendo na borda de cima */
+  position: absolute; top: calc(var(--tw) * -.007); right: 13%;
+  display: flex; gap: calc(var(--tw) * .02);
+  transform: translateZ(calc(var(--tt) * -.5));
+}
+.tablet__keys span { width: calc(var(--tw) * .09); height: calc(var(--tw) * .012); border-radius: 999px; background: #5E5E62; }
+.tablet__keys span + span { width: calc(var(--tw) * .05); }
+.tablet__front {
+  padding: var(--tb);
+  border: calc(var(--tw) * .004) solid #77777B;   /* aro de metal visto de frente */
+  background: #050505;
+}
+.tablet__camera {                            /* câmera frontal na borda longa */
+  position: absolute; top: calc(var(--tb) / 2); left: 50%; translate: -50% -50%;
+  width: calc(var(--tw) * .011); height: calc(var(--tw) * .011); border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #34343C, #0A0A0C 70%);
+}
+.tablet__screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--tw) * .012); background: #000; }
+.tablet__screen::after {                     /* reflexo suave no vidro */
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(112deg, transparent 30%, rgb(255 255 255 / .09) 42%, rgb(255 255 255 / .025) 56%, transparent 66%);
+}
+
+/* ---- Notebook 3D do hero, painel Sites (CSS 3D Transforms) -----------------------------------------
+   Estrutura (index.html):
+     figure.laptop ............. cena: perspective
+       .laptop__model .......... giro de câmera da abertura
+         .laptop__body ......... corpo, num ângulo fixo de câmera (estático: não segue o mouse)
+           .laptop__lid ........ tampa: .laptop__display (bordas pretas + vidro) > .laptop__screen (imagem),
+                                 .laptop__lid-edge (espessura) e .laptop__cover (costas)
+           .laptop__deck ....... tampo da base: teclado (img .laptop__keys → assets/img/hero/teclado.svg)
+                                 e trackpad (::after)
+           .laptop__front / .laptop__side ... espessura da base (frente e laterais)
+   Medidas proporcionais à largura do notebook (--lw), no desenho de um MacBook Air (o mais fino da Apple): tela 16:10 e tampa
+   com a mesma área da base (fechado, uma cobre a outra). Eixos: x → direita, y ↓, z → observador; a
+   dobradiça é a borda inferior do .laptop__body (y = 100%, z = 0):
+     · tampa: plano vertical acima da dobradiça, transform-origin na base (50% 100%) →
+       rotateX(15deg) aberta (inclinada para trás, ~105°) · rotateX(-90deg) fechada (deitada, tela para baixo);
+     · costas da tampa: translateZ(-espessura) + rotateY(180deg);
+     · tampo da base: nasce logo abaixo da dobradiça e gira rotateX(90deg) na borda de cima → deita para a
+       frente (z = 0 até a profundidade), com a face para cima;
+     · frente da base: translateZ(profundidade), descendo a espessura; laterais: rotateY(±90deg).
+   Câmera: o corpo gira rotateX(-13deg) (visto um pouco de cima) e rotateY(-8deg) (virado para o texto);
+   como a tampa aberta está 15° para trás, a tela fica de frente para quem vê e a imagem não distorce.
+   perspective = 5,2 × a largura do notebook (≥ 1000px em qualquer tela).
+   Faces com backface-visibility: hidden (a de costas some). Quem tem preserve-3d não pode ter opacity,
+   filter nem overflow — achataria a cena. Volume sem box-shadow: tons do alumínio por face e filetes de luz.
+   ----------------------------------------------------------------------------------------------- */
+.laptop {
+  /* Geometria */
+  /* Perfil do MacBook Air, o mais fino da Apple: base de ~8 mm e tampa de ~4 mm num corpo de ~30 cm */
+  --lid-h: calc(var(--lw) * .655);           /* altura da tampa = profundidade da base */
+  --base-t: calc(var(--lw) * .017);          /* espessura da base */
+  --lid-t: calc(var(--lw) * .007);           /* espessura da tampa */
+  --bezel-x: calc(var(--lw) * .016);         /* bordas pretas estreitas: laterais · topo (câmera) · base */
+  --bezel-top: calc(var(--lw) * .02);
+  --bezel-bottom: calc(var(--lw) * .03);
+  --corner: calc(var(--lw) * .028);          /* cantos da tampa e da base */
+  --pitch: -13deg;                           /* câmera um pouco acima */
+  --yaw: -8deg;                              /* virado para a coluna de texto */
+  --lid-open: 15deg;                         /* tampa aberta (~105°) */
+  /* Alumínio cinza-espacial */
+  --al-light: #6B6B6D;
+  --al: #535355;
+  --al-dark: #39393B;
+  --al-edge: #29292B;
+  --al-shine: rgb(250 249 245 / .28);        /* filete de luz na quina da frente */
+  --well: #0A0A0B;                           /* bordas da tela (o mesmo preto do vão do teclado) */
+
+  display: grid; place-items: center;
+  min-height: calc(var(--lw) * .9);
+  margin: 0;
+  perspective: calc(var(--lw) * 5.2);
+  perspective-origin: 50% 50%;
+}
+.laptop__model, .laptop__body, .laptop__lid { transform-style: preserve-3d; }
+/* Caixa da projeção (1.17 × 0.90 da largura): o corpo fica posicionado nela de modo que o notebook,
+   já em perspectiva, fique centralizado na cena. Os dois giram em torno do mesmo ponto: o centro do
+   volume, perto da dobradiça e um pouco à frente. */
+.laptop__model {
+  position: relative;
+  width: calc(var(--lw) * 1.17); height: calc(var(--lw) * .9);
+  transform-origin: calc(var(--lw) * .617) calc(var(--lw) * .582) calc(var(--lw) * .22);
+  pointer-events: none;                      /* as caixas 3D vazias não capturam o cursor — só a tela (abaixo) */
+}
+.laptop__body {
+  position: absolute; left: calc(var(--lw) * .117); top: calc(var(--lw) * .058);
+  width: var(--lw); height: var(--lid-h);
+  transform-origin: 50% 80% calc(var(--lw) * .22);
+  transform: rotateX(var(--pitch)) rotateY(var(--yaw));
+}
+.laptop__body > *, .laptop__lid > * { position: absolute; }
+.laptop__display, .laptop__lid-edge, .laptop__cover, .laptop__deck, .laptop__front, .laptop__side { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+
+/* Tampa — dobradiça na borda inferior */
+.laptop__lid { inset: 0; transform-origin: 50% 100%; transform: rotateX(var(--lid-open)); }
+/* Vidro: bordas pretas arredondadas, aro de alumínio e a câmera no centro da borda de cima */
+.laptop__display {
+  inset: 0;
+  padding: var(--bezel-top) var(--bezel-x) var(--bezel-bottom);
+  border: calc(var(--lw) * .003) solid #3C3B37;
+  border-radius: var(--corner) var(--corner) calc(var(--corner) * .45) calc(var(--corner) * .45);
+  background:
+    radial-gradient(circle at 50% calc(var(--bezel-top) * .5), #26262A 0 calc(var(--lw) * .0035), #111113 calc(var(--lw) * .0045), transparent calc(var(--lw) * .006)),
+    var(--well);
+  overflow: hidden;
+}
+/* Reflexo no vidro: faixa diagonal suave e um leve brilho no alto */
+.laptop__display::after {
+  content: ""; position: absolute; inset: 0; z-index: 3; pointer-events: none;
+  background:
+    linear-gradient(112deg, transparent 26%, rgb(255 255 255 / .075) 40%, rgb(255 255 255 / .02) 57%, transparent 67%),
+    linear-gradient(180deg, rgb(255 255 255 / .02), transparent 22%);
+}
+.laptop__screen { position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: calc(var(--lw) * .008); background: #000; pointer-events: auto; }
+/* Véu da tela "ligando" na abertura: some depois que a tampa sobe */
+.laptop__screen::after { content: ""; position: absolute; inset: 0; z-index: 2; background: #000; opacity: 0; pointer-events: none; }
+
+/* Espessura da tampa (borda de cima; com o notebook fechado, vira a frente) e costas */
+.laptop__lid-edge {
+  left: 0; right: 0; top: calc(var(--lid-t) * -1); height: var(--lid-t);
+  transform-origin: 50% 100%; transform: rotateX(90deg);
+  border-radius: var(--corner) var(--corner) 0 0;
+  background: linear-gradient(90deg, var(--al-dark), var(--al-light) 30%, var(--al) 70%, var(--al-dark));
+}
+.laptop__cover {
+  inset: 0;
+  border-radius: var(--corner) var(--corner) calc(var(--corner) * .45) calc(var(--corner) * .45);
+  transform: translateZ(calc(var(--lid-t) * -1)) rotateY(180deg);
+  background: linear-gradient(160deg, var(--al-light), var(--al) 45%, var(--al-dark));
+}
+
+/* Base — tampo: faixa escura da dobradiça, luz da tela sobre o teclado e alumínio com reflexo diagonal */
+.laptop__deck {
+  left: 0; top: 100%; width: 100%; height: var(--lid-h);
+  transform-origin: 50% 0; transform: rotateX(90deg);
+  border-radius: 0 0 var(--corner) var(--corner);
+  background:
+    linear-gradient(180deg, #0E0E0F 0, #1A1A1C calc(var(--lw) * .018), transparent calc(var(--lw) * .028)),
+    radial-gradient(60% 45% at 50% 0, rgb(250 249 245 / .07), transparent),
+    linear-gradient(100deg, var(--al) 0%, var(--al-light) 45%, var(--al) 100%);
+}
+/* Teclado: imagem decorativa assets/img/hero/teclado.svg (fora do DOM indexável: alt="", aria-hidden) — 78 teclas no layout dos MacBooks atuais, com as legendas;
+   proporção 14,5 × 6 teclas, logo atrás da faixa da dobradiça */
+.laptop__keys {
+  position: absolute;
+  left: calc(var(--lw) * .077); top: calc(var(--lw) * .032);
+  width: calc(var(--lw) * .846); height: calc(var(--lw) * .35);
+}
+.laptop__deck::after {                       /* trackpad */
+  content: ""; position: absolute;
+  left: 50%; translate: -50% 0;
+  top: calc(var(--lw) * .4); width: calc(var(--lw) * .44); height: calc(var(--lw) * .22);
+  border: 1px solid rgb(250 249 245 / .1);
+  border-radius: calc(var(--lw) * .012);
+  background: linear-gradient(180deg, rgb(250 249 245 / .05), rgb(0 0 0 / .04));
+}
+/* Frente: filete de luz na quina e o rebaixo para abrir a tampa; laterais mais escuras */
+.laptop__front {
+  left: 0; top: 100%; width: 100%; height: var(--base-t);
+  transform: translateZ(var(--lid-h));
+  border-radius: 0 0 calc(var(--corner) * .6) calc(var(--corner) * .6);
+  background:
+    radial-gradient(ellipse calc(var(--lw) * .06) calc(var(--base-t) * .45) at 50% 0, #1A1A18 98%, transparent),
+    linear-gradient(180deg, var(--al-shine) 0 1px, var(--al-dark) 1px, var(--al-edge));
+}
+.laptop__side { top: 100%; width: var(--lid-h); height: var(--base-t); background: linear-gradient(180deg, var(--al-dark), var(--al-edge)); }
+.laptop__side--left { left: 0; transform-origin: 0 50%; transform: rotateY(-90deg); }
+.laptop__side--right { right: 0; transform-origin: 100% 50%; transform: rotateY(90deg); }
+
+/* Abertura (main.js): .is-closed = fechado, visto mais de cima e de lado, com a tela apagada;
+   .is-opening liga as transições só durante a abertura — a tampa sobe, a câmera assenta e a tela acende */
+.laptop.is-closed .laptop__model { transform: translateY(calc(var(--lw) * -.1)) rotateX(-16deg) rotateY(-14deg); }
+.laptop.is-closed .laptop__lid { transform: rotateX(-90deg); }
+.laptop.is-closed .laptop__screen::after { opacity: 1; }
+.laptop.is-opening .laptop__model { transition: transform 2s cubic-bezier(.22, 1, .36, 1); }
+.laptop.is-opening .laptop__lid { transition: transform 1.8s cubic-bezier(.55, 0, .15, 1) .1s; }
+.laptop.is-opening .laptop__screen::after { transition: opacity .8s ease-out 1.1s; }
+
+/* --------------------------------------------------------------------------
+   6. Título do hero digitado como num terminal
+   -------------------------------------------------------------------------- */
+/* main.js divide o texto em caracteres; o título completo fica no aria-label, para leitores de tela.
+   Cursor grafite no fim, piscando. */
+.type__char { transition: none; }
+.is-typing .type__char:not(.is-on) { visibility: hidden; }
+.type__caret { position: relative; display: inline-block; width: 0; height: 1em; vertical-align: -.08em; }
+.type__caret::after {
+  content: ""; position: absolute; left: .06em; top: 0; bottom: -.04em;
+  width: .08em; min-width: 3px; border-radius: 1px;
+  background: var(--primary);
+  animation: caret-blink 1.05s steps(1, end) infinite;
+}
+.is-typing .type__caret::after { animation: none; }   /* digitando: cursor fixo */
+@keyframes caret-blink { 50% { opacity: 0; } }
+
+/* --------------------------------------------------------------------------
+   7. Seções — todas no mesmo fundo branco, separadas por filetes finos
+   -------------------------------------------------------------------------- */
+.section { position: relative; padding-block: var(--section-y); }
+.section--tight { padding-block: clamp(3rem, 6vw, 5rem); }   /* sem título visível: menos respiro */
+.section--tight, .projects, .about { border-top: 1px solid var(--border); }   /* o Orçamento tem o próprio filete */
+
+/* --------------------------------------------------------------------------
+   8. Serviços (quick-links, dentro do Sobre mim): 1 bloco por serviço, com os logos coloridos das tecnologias
+      Colunas centralizadas, sem caixa: ícone em traço no topo → título em Space Grotesk grafite → texto →
+      logos das tecnologias. As 3 colunas têm a mesma largura e usam as mesmas linhas do grid
+      (subgrid): ícones, títulos, textos e logos ficam alinhados na horizontal; dentro de cada
+      coluna tudo fica centralizado.
+   -------------------------------------------------------------------------- */
+.quick-links__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: auto auto auto auto;   /* ícone · título · texto · logos */
+  gap: 0 clamp(32px, 4.5vw, 72px);
+  align-items: center;
+}
+/* Cada bloco usa as 3 linhas do grid (subgrid): títulos, textos e logos alinhados nos três */
+.quick-links__card {
+  display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 16px;
+  justify-items: center; align-items: start;
+  text-align: center;
+}
+/* Linhas de cada bloco: ícone (decorativo, fora do <h3>) · título · texto · logos.
+   Se um título quebrar em duas linhas, os demais ficam centralizados na mesma faixa. */
+.quick-links__title {
+  align-self: center;
+  font-size: var(--text-h3);
+}
+/* Ícones de serviço (Tabler, viewBox 24): traço fino no gradiente do destaque — sem moldura nem fundo.
+   Todo o gradiente fica ≥ 3:1 sobre o fundo nos dois temas (o mínimo para ícones — WCAG 1.4.11). */
+.quick-links__icon { width: 36px; height: 36px; stroke-width: 1.25; stroke: url(#g-icon) var(--brand-accent); }
+.quick-links__text { max-width: 36ch; color: var(--text); font-size: 1rem; line-height: 1.8; }
+
+/* Tecnologias: só os logos (nome no alt/title); quebram linha em telas estreitas */
+.quick-links__tech { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; align-self: start; gap: 14px; padding-top: 6px; }
+.tech { display: flex; flex: none; }
+.tech img { width: 28px; height: 28px; }   /* logos sempre na cor original, sem efeito de hover */
+
+/* --------------------------------------------------------------------------
+   9. Portfólio — à esquerda, título, texto e as setas redondas; à direita, a faixa de cards, 2 por tela no desktop
+       (1 até 960px), que rola na horizontal (scroll-snap). Cada card: imagem 4:3 com cantos de 12px dentro de uma
+       moldura de borda fina, título em Space Grotesk e descrição.
+       Setas pelo main.js (.is-ready); sem JS, a faixa continua rolável e as setas ficam ocultas.
+   -------------------------------------------------------------------------- */
+.projects {
+  --pj-gap: 24px;
+  --pj-per-view: 2;                          /* cards visíveis por tela */
+  padding-block: var(--section-y);
+  background: var(--bg);
+}
+/* Desktop: título alinhado no topo dos cards; as setas ficam logo abaixo dos parágrafos */
+.projects__grid { display: grid; grid-template-columns: minmax(280px, 1.2fr) minmax(0, 2.5fr); column-gap: clamp(28px, 4vw, 56px); align-items: stretch; }
+.projects__intro { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding-block: 4px; }
+.projects__title { font-size: var(--text-h2); }
+.projects__lead { max-width: 40ch; color: var(--text); font-size: 1.0625rem; line-height: 1.65; }
+.projects__nav { display: flex; gap: 12px; margin-top: 8px; }
+.projects:not(.is-ready) .projects__nav { display: none; }
+.projects__arrow { width: 48px; height: 48px; border: 1px solid var(--border-hover); background: transparent; color: var(--ink); }
+.projects__arrow .icon { stroke-width: 1.75; stroke: url(#g-icon) var(--brand-accent); }
+.projects__arrow:disabled { opacity: .35; cursor: default; }
+
+.projects__track {
+  min-width: 0;
+  display: flex; gap: var(--pj-gap);
+  margin-inline: -4px; padding: 4px;         /* respiro para o anel de foco */
+  overflow-x: auto; overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory; scroll-padding-inline: 4px;
+  scrollbar-width: none;
+}
+.projects__track::-webkit-scrollbar { display: none; }
+.projects__track:focus-visible { outline-offset: -2px; border-radius: var(--radius-card); }
+
+/* Card sem borda nem fundo: imagem com cantos arredondados e o texto direto sobre a página (imersão no body).
+   O <article> interno ocupa toda a altura do item da faixa */
+.project-card {
+  position: relative;
+  flex: 0 0 calc((100% - var(--pj-gap) * (var(--pj-per-view) - 1)) / var(--pj-per-view)); scroll-snap-align: start;
+  display: flex; flex-direction: column;
+  --dur: var(--dur-out);
+  transition: transform var(--dur) var(--ease-out-expo);
+}
+.project-card__inner { flex: 1; display: flex; flex-direction: column; }
+.project-card__media { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius-card); background: var(--surface); }
+.project-card__media::after {                /* filete interno: recorte nítido da imagem sobre a página */
+  content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; pointer-events: none;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.project-card__media img { width: 100%; height: 100%; object-fit: cover; object-position: left top; }
+.project-card__media--center img { object-position: center top; }   /* print com sobras nas laterais (site centralizado) */
+/* Hover do card: eleva 3px (cabe no respiro da faixa, sem cortar) e o título acende no destaque; a imagem fica parada */
+@media (hover: hover) and (pointer: fine) {
+  .project-card:hover { --dur: var(--dur-in); transform: translateY(-3px); }
+  .project-card:hover .project-card__title { color: var(--accent-text); }
+}
+/* App (tela vertical): o celular inclinado sobre um fundo no gradiente, saindo pela base */
+.project-card__media--app {
+  display: grid; place-items: center;
+  background:
+    radial-gradient(circle at 78% 18%, color-mix(in srgb, var(--g3) 40%, transparent), transparent 60%),
+    linear-gradient(135deg, color-mix(in srgb, var(--g1) 32%, var(--surface)), var(--surface));
+}
+.project-card__media--app img {
+  width: 34%; height: auto; aspect-ratio: 390 / 844; object-fit: cover;
+  border: 5px solid #0B0B0C; border-radius: 26px;
+  translate: 0 16%; rotate: -7deg;
+}
+/* Corpo do card — hierarquia em 4 níveis, sem bordas (o texto fica direto sobre a página):
+   1. linha de contexto (só nos trabalhos demonstrativos): o selo "Conceito";
+   2. identidade: logo do cliente (ou ícone do serviço, nos conceitos) + título — o ponto de leitura principal;
+   3. descrição (problema → solução) em tom de apoio e, abaixo, o resultado com ícone de tendência;
+   4. escopo, empurrado para a base: rótulo mono + etiquetas em pílulas preenchidas (alinhadas em toda a faixa).
+   Espaçamento em ritmo de 4px: contexto → identidade 12px · identidade → descrição 8px · descrição → escopo ≥ 16px. */
+.project-card__body { flex: 1; display: flex; flex-direction: column; padding: 20px 2px 4px; }
+.project-card__meta { display: flex; align-items: center; gap: 12px; max-width: none; margin-bottom: 12px; }
+/* Selo "Conceito": ponto de status + rótulo curto, numa pílula translúcida */
+.project-card__status {
+  display: inline-flex; align-items: center; gap: 6px; flex: none;
+  padding: 3px 10px 3px 8px; border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--text);
+  font-size: .75rem; font-weight: 500; line-height: 1.4;
+}
+.project-card__status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--text-soft); }
+.project-card__status--concept::before { opacity: .7; }
+
+/* Identidade: logo do cliente numa caixa de tamanho fixo (proporcional ao título) — os logos ficam centralizados nela e
+   os títulos começam no mesmo ponto nos cards de cliente; nos conceitos, um selo quadrado com o ícone do serviço.
+   Letras dos logos em currentColor: azul-marinho da marca no tema claro (--logo-ink) e branco no escuro. */
+.project-card__head { display: flex; align-items: center; gap: 14px; min-width: 0; margin-bottom: 8px; }
+.project-card__title { font-size: var(--text-h3); line-height: 1.2; transition: color var(--dur-fast) var(--ease-snappy); }
+.project-card__logo { flex: none; display: grid; place-items: center; width: 4em; height: 1.15em; font-size: var(--text-h3); }
+.project-card__logo svg { width: 100%; height: 100%; color: var(--logo-ink); }
+:root[data-theme="dark"] .project-card__logo svg { color: #FFFFFF; }
+.project-card__badge {
+  flex: none; display: grid; place-items: center;
+  width: 1.5em; height: 1.5em; font-size: var(--text-h3);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand-accent) 13%, transparent);
+}
+.project-card__badge .icon { width: .85em; height: .85em; stroke-width: 1.8; stroke: url(#g-icon) var(--brand-accent); }
+
+/* Descrição: problema de negócio → solução técnica, em tom de apoio */
+.project-card__text { color: var(--text); font-size: .9375rem; line-height: 1.6; }
+/* Resultado (impacto gerado): ícone de tendência no destaque + texto em grafite, logo abaixo da descrição */
+.project-card__impact { display: flex; align-items: flex-start; gap: 8px; max-width: none; margin-top: 10px; color: var(--ink); font-size: .9375rem; line-height: 1.5; }
+.project-card__impact .icon { flex: none; width: 18px; height: 18px; margin-top: .15em; stroke-width: 2; stroke: url(#g-icon) var(--brand-accent); }
+.project-card__impact strong { font-weight: 600; }
+
+/* Escopo: rótulo mono + pílulas preenchidas (sem contorno), na base do card */
+.project-card__scope { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; margin-top: auto; padding-top: 16px; }
+.project-card__scope-label { color: var(--text-soft); font-family: var(--font-mono); font-size: .6875rem; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+.project-card__stack { display: flex; flex-wrap: wrap; gap: 6px; }
+.project-card__stack li {
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--ink) 6%, transparent);
+  color: var(--ink);
+  font-family: var(--font-mono); font-size: .75rem; font-weight: 500; letter-spacing: .01em; line-height: 1.4; white-space: nowrap;
+  font-feature-settings: "zero" 1, "ss01" 1;
+}
+
+/* Vídeo: fica por cima da imagem, na mesma moldura, e aparece suavemente enquanto toca (some ao pausar, voltando a
+   imagem). Centralizado: o vídeo 16:10 preenche a moldura 4:3 cortando só as sobras das laterais. */
+.project-card__media[data-video-src] { cursor: pointer; }
+.project-card__media[data-video-src]:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 3px; }
+.project-card__video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+  background: var(--surface);
+  opacity: 0; transition: opacity 300ms var(--ease-snappy);
+  pointer-events: none;
+}
+.project-card__video.is-playing { opacity: 1; }
+
+
+@media (max-width: 1200px) {
+  .projects__grid { grid-template-columns: minmax(240px, 1fr) minmax(0, 2.7fr); }   /* telas médias: cards um pouco mais largos, etiquetas numa linha */
+}
+@media (max-width: 960px) {
+  .projects { --pj-per-view: 1; }
+  .projects__grid { grid-template-columns: minmax(0, 1fr); row-gap: 36px; }
+  .projects__intro { gap: 16px; }
+  .project-card { flex-basis: min(88%, 420px); }
+}
+
+/* --------------------------------------------------------------------------
+   10. Sobre mim — mobile: tudo em 1 coluna; desktop (≥ 961px): título nas colunas 1–6 de um grid de 12 e o
+       texto nas 8–12, alinhados pelo topo; os três princípios de trabalho em 3 colunas, abaixo de um filete.
+   -------------------------------------------------------------------------- */
+.about { padding-block: var(--section-y); background: var(--bg); }
+.about__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; }
+.about__intro { order: -1; }                 /* celular: título antes da foto */
+
+/* Foto com o ícone do React atrás da cabeça (impressão 3D)
+   · a foto (fundo transparente: a pessoa e os equipamentos da bancada) fica na frente; esmaecem de leve só as bordas
+     onde o enquadramento corta as placas-mãe (a base e a lateral esquerda), e os equipamentos continuam nítidos;
+   · o React fica atrás, no canto superior direito, parcialmente encoberto pela cabeça; é um vetor com
+     espessura (camadas deslocadas mais escuras) e inclinado em perspectiva;
+   · flutua devagar (propriedade translate, GPU); a foto não reage ao mouse. */
+.about__photo {
+  position: relative; isolation: isolate;
+  width: min(100%, 340px); margin: 0 auto;
+  padding-top: 4%;                           /* respiro para o ícone que sobe acima da cabeça */
+}
+.about__img {
+  position: relative; z-index: 1;
+  width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(to bottom, #000 91%, transparent), linear-gradient(to right, transparent, #000 6%);
+  -webkit-mask-composite: source-in;
+          mask-image: linear-gradient(to bottom, #000 91%, transparent), linear-gradient(to right, transparent, #000 6%);
+          mask-composite: intersect;
+}
+.about__react {
+  position: absolute; z-index: 0; top: -2%; right: 6%;  /* sobreposto à cabeça: a parte esquerda fica escondida atrás dela */
+  width: 44%; height: auto; overflow: visible;
+  transform: perspective(900px) rotateY(-18deg) rotateX(10deg) rotate(-6deg);
+  transform-origin: 60% 40%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .about__react { animation: react-float 6s ease-in-out infinite alternate; }
+  @keyframes react-float { from { translate: 0 0; } to { translate: 0 -10px; } }
+}
+.about__eyebrow { color: var(--brand-accent); font-family: var(--font-mono); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: slashed-zero; }
+.about__title { margin-top: 14px; font-size: var(--text-h2); }
+.about__text { display: flex; flex-direction: column; align-items: flex-start; gap: 20px; color: var(--text); font-size: var(--text-lead); line-height: 1.75; }
+/* Redes sociais: ícones outline em fila, em botões redondos de contorno fino; no hover o ícone acende no destaque */
+.about__social { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 4px; }
+.about__social-link {
+  display: grid; place-items: center;
+  width: 48px; height: 48px; border-radius: 50%;
+  border: 1px solid var(--border-hover);
+  color: var(--ink);
+}
+.about__social-link .icon { width: 22px; height: 22px; stroke-width: 1.6; }
+@media (hover: hover) and (pointer: fine) {
+  .about__social-link:hover { border-color: var(--text-soft); background: var(--primary-soft); transform: translateY(-1px) scale(1.015); }
+  .about__social-link:hover .icon { stroke: url(#g-icon) var(--brand-accent); }
+}
+.about__lead { color: var(--ink); font-weight: 500; line-height: 1.6; }   /* bio-lead: 1º parágrafo do Sobre mim */
+/* Serviços dentro do Sobre mim: abaixo da foto e do texto, separados por um filete */
+.about__services { margin-top: clamp(48px, 7vw, 88px); padding-top: clamp(40px, 5vw, 64px); border-top: 1px solid var(--border-strong); }
+
+/* Diferenciais (logo abaixo do hero): 3 pontos de "como eu trabalho" — ícone no destaque, título e texto */
+.values__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; }
+.values__item { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 16px; row-gap: 6px; align-items: start; }
+.values__icon { grid-row: span 2; width: 32px; height: 32px; stroke-width: 1.5; stroke: url(#g-icon) var(--brand-accent); }
+.values__item h3 { font-size: var(--text-h3); }
+.values__item p { color: var(--text); }
+@media (min-width: 961px) {
+  .about__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); grid-template-rows: auto auto; column-gap: 24px; row-gap: 24px; align-items: end; }
+  .about__photo { grid-column: 1 / 6; grid-row: 1 / 3; align-self: center; justify-self: center; width: min(100%, 400px); }
+  .about__intro { grid-column: 7 / 13; grid-row: 1; order: 0; }
+  .about__text { grid-column: 7 / 13; grid-row: 2; align-self: start; }
+  .values__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+}
+
+/* ---- Orçamento: texto à esquerda, formulário em uma coluna à direita (desktop); empilhado até 960px ------------
+   Tipografia do site: rótulo em mono no destaque, título em Space Grotesk 700 com a palavra-chave no gradiente e
+   texto de apoio no tamanho de lead. Campos retos (cantos de 2px), com o nome dentro (placeholder); botão
+   principal do site (contorno no brilho do destaque e seta), na largura do formulário. */
+.quote { padding-block: var(--section-y); border-top: 1px solid var(--border); background: var(--bg); }
+.quote__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; }
+.quote__eyebrow { color: var(--brand-accent); font-family: var(--font-mono); font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; font-variant-numeric: slashed-zero; }
+.quote__title { margin-top: 14px; font-size: var(--text-h2); }
+.quote__lead { max-width: 44ch; margin-top: 16px; color: var(--text); font-size: var(--text-lead); line-height: 1.7; }
+.quote__fallback { color: var(--text-soft); font-size: .9375rem; }
+.quote__fallback a { color: var(--accent-text); font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.quote:has(.quote__form.is-ready) .quote__fallback { display: none; }   /* com JS, o formulário já envia pelo WhatsApp */
+.quote__form:not(.is-ready) { display: none; }                         /* sem JS, só o link direto */
+
+.quote__form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.field { position: relative; }
+.field__input {
+  display: block; width: 100%; height: 64px; padding: 0 18px;
+  border: 1px solid var(--border-strong); border-radius: 2px;
+  background: var(--bg-alt); color: var(--ink);
+  font: inherit; font-size: 1rem;
+  transition: border-color var(--dur-fast) var(--ease-snappy);
+}
+.field__input::placeholder { color: var(--text-soft); opacity: 1; }
+.field--select .field__input { padding-right: 48px; appearance: none; cursor: pointer; }
+.field--select option { color: var(--ink); background: var(--bg-alt); }
+.field__chevron { position: absolute; top: 32px; right: 16px; width: 18px; height: 18px; translate: 0 -50%; color: var(--ink); pointer-events: none; }
+.field__input:focus-visible { outline: 2px solid var(--brand-accent); outline-offset: 2px; }
+.field__input[aria-invalid="true"] { border-color: var(--danger); }
+.field--area .field__input { height: auto; min-height: 128px; padding: 18px; resize: vertical; line-height: 1.55; }
+.field__hint { margin-top: 6px; color: var(--text-soft); font-size: .8125rem; }
+.field__input[aria-invalid="true"] ~ .field__hint { display: none; }
+.field__error { margin-top: 6px; color: var(--danger); font-size: .8125rem; }
+.field__error:empty { display: none; }
+
+.quote__submit { width: 100%; }
+.quote__submit[aria-busy="true"] { pointer-events: none; opacity: .75; }
+/* Microcopy de redução de atrito, logo abaixo do botão */
+.quote__note { display: flex; align-items: center; justify-content: center; gap: 8px; max-width: none; color: var(--text-soft); font-size: .875rem; }
+.quote__note .icon { width: 16px; height: 16px; stroke-width: 1.8; stroke: url(#g-icon) var(--brand-accent); }
+.quote__status { color: var(--text); font-size: .9375rem; }
+.quote__status:empty { display: none; }
+.quote__status.is-success { color: var(--accent-text); }
+.quote__status.is-error { color: var(--danger); }
+
+@media (hover: hover) and (pointer: fine) {
+  .field__input:hover:not(:focus) { border-color: var(--border-hover); }
+}
+@media (min-width: 961px) {
+  .quote__grid { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); column-gap: clamp(40px, 8vw, 96px); align-items: start; }
+  .quote__form, .quote__fallback { grid-column: 2; }
+}
+
+/* --------------------------------------------------------------------------
+   11. Revelação ao rolar — com JS (.reveal-ready), cada [data-reveal] sobe e aparece (fade-up) ao entrar na
+       tela, com atraso em cascata (--d × 90ms): portfólio e Sobre mim. Usa translate/opacity — não briga com os
+       efeitos de hover. Sem JS ou com movimento reduzido, tudo fica visível.
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-ready [data-reveal] {
+    opacity: 0; translate: 0 40px;
+    transition: opacity .8s var(--ease-out), translate .9s var(--ease-out);
+    transition-delay: calc(var(--d, 0) * 90ms);
+  }
+  .reveal-ready [data-reveal].is-visible { opacity: 1; translate: 0 0; }
+}
+
+/* --------------------------------------------------------------------------
+   12. FAQ — grid 1fr 2fr: título, texto e contato à esquerda | 5 perguntas à direita. Compacta (respiro menor e
+       cards mais baixos) para caber na tela junto com o rodapé inteiro
+       Fundo igual ao da página; cards um tom acima (bg-card) com filete sutil, cantos de 12px e uma
+       elevação suave (drop-shadow) que só cresce no hover. Tipografia: títulos em Space Grotesk e texto em Inter.
+       O destaque (gradiente ciano) aparece só em estados ativos (card aberto, foco) e em links.
+       Acordeão nativo (<details>/<summary>, sem JavaScript): onde há suporte a ::details-content, a resposta abre com
+       transição de altura + opacidade (280ms, spring out); o chevron gira 180°.
+   -------------------------------------------------------------------------- */
+.faq {
+  --faq-bg: var(--bg);                        /* fundo da seção: o mesmo da página */
+  --faq-card: var(--bg-alt);                  /* cards: um tom acima do fundo, como os demais cards do site */
+  --faq-line: rgb(45 45 45 / .08);            /* filete dos cards */
+  --faq-accent: var(--accent-text);           /* destaque em texto: links (≥ 4.5:1) */
+  --faq-accent-vivid: var(--brand-accent);    /* destaque em ícones, filetes e anéis de foco */
+  --faq-shadow: rgb(45 45 45 / .04);
+  --faq-shadow-hover: rgb(45 45 45 / .1);
+  --faq-ease: var(--dur-base) var(--ease-out-expo);
+  scroll-margin-top: -16px;                   /* ao clicar em "FAQ", a seção encosta no header (sem o respiro padrão de 16px) */
+  padding-block: clamp(40px, 6vh, 64px);
+  border-top: 1px solid var(--border);
+  background: var(--faq-bg);
+}
+:root[data-theme="dark"] .faq {
+  --faq-line: rgb(250 247 245 / .08);
+  --faq-shadow: rgb(0 0 0 / .2); --faq-shadow-hover: rgb(0 0 0 / .45);
+}
+.faq__grid { display: grid; grid-template-columns: 1fr 2fr; gap: 64px; align-items: start; }
+.faq__context { display: grid; gap: 16px; }
+.faq__title { font-size: var(--text-h2); }
+.faq__lead { max-width: 38ch; color: var(--text); }
+.faq__contact { color: var(--text); font-size: .9375rem; }
+
+/* Links da seção: só no destaque */
+.faq a { color: var(--faq-accent); font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.faq a:focus-visible { outline: 2px solid var(--faq-accent-vivid); outline-offset: 2px; border-radius: 4px; }
+
+/* Acordeão nativo (<details>/<summary>): ícone do tema · pergunta (h3) · chevron numa linha; a resposta começa
+   alinhada ao texto da pergunta. Funciona sem JavaScript e mantém as respostas no HTML (indexáveis). */
+.faq__list { display: grid; gap: 10px; }
+.faq-item {
+  position: relative;
+  border: 1px solid var(--faq-line); border-radius: 12px;
+  background: var(--faq-card);
+  box-shadow: 0 1px 2px var(--faq-shadow);
+  transition: border-color var(--dur-fast) var(--ease-snappy);
+}
+/* Elevação do hover pré-renderizada num pseudo-elemento: só a opacidade anima (não a sombra) */
+.faq-item::after {
+  content: ""; position: absolute; inset: -1px; z-index: -1; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 12px 24px var(--faq-shadow-hover);
+  opacity: 0; transition: opacity var(--dur-out) var(--ease-snappy);
+}
+.faq-item[open] { border-color: color-mix(in srgb, var(--faq-accent-vivid) 40%, transparent); }
+@media (hover: hover) and (pointer: fine) {
+  .faq a:hover { text-decoration-thickness: 2px; }
+  .faq-item:hover::after { opacity: 1; transition-duration: var(--dur-in); }
+}
+.faq-item__q {
+  display: flex; align-items: center; gap: 18px;
+  padding: 17px 22px;
+  border-radius: 12px;
+  color: var(--ink); cursor: pointer;
+  list-style: none;                          /* sem o triângulo padrão do <summary> */
+}
+.faq-item__q::-webkit-details-marker { display: none; }
+.faq-item__text { flex: 1; font-family: var(--font-body); font-size: clamp(1rem, .96rem + .15vw, 1.0625rem); font-weight: 600; line-height: 1.4; letter-spacing: 0; }
+/* Ícone do tema da pergunta (Tabler, outline): traço fino no gradiente do destaque, como os demais do site */
+.faq-item__lead { width: 22px; height: 22px; stroke-width: 1.5; stroke: url(#g-icon) var(--brand-accent); }
+.faq-item__icon {
+  width: 20px; height: 20px; color: var(--text-soft);
+  transition: rotate var(--faq-ease), color var(--faq-ease);
+}
+.faq-item[open] .faq-item__icon { rotate: 180deg; color: var(--faq-accent-vivid); }
+.faq-item__q:focus-visible { outline: 2px solid var(--faq-accent-vivid); outline-offset: 2px; }
+/* Resposta: alinhada ao texto da pergunta (22px de margem + 22px do ícone + 18px de espaço) */
+.faq-item__body p { max-width: 68ch; padding: 0 22px 18px 62px; color: var(--text); line-height: 1.7; }
+/* Abertura animada (altura + opacidade) onde o navegador suporta ::details-content; nos demais, abre direto */
+@supports selector(::details-content) {
+  .faq { interpolate-size: allow-keywords; }
+  .faq-item::details-content {
+    block-size: 0; overflow: hidden; opacity: 0;
+    transition: block-size var(--faq-ease), opacity var(--faq-ease), content-visibility var(--dur-base) allow-discrete;
+  }
+  .faq-item[open]::details-content { block-size: auto; opacity: 1; }
+}
+
+/* Telas baixas (ex.: notebook 1366×768): FAQ mais compacta (o rodapé também, seção 13), para os dois caberem juntos */
+@media (min-width: 961px) and (max-height: 820px) {
+  .faq { padding-block: 28px; }
+  .faq-item__q { padding-block: 13px; }
+}
+
+/* Até 960px: uma coluna — título e texto acima das perguntas */
+@media (max-width: 960px) {
+  .faq__grid { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+}
+
+/* --------------------------------------------------------------------------
+   13. Footer — mesmo fundo branco, separado por um filete
+   -------------------------------------------------------------------------- */
+.site-footer {
+  padding-top: 48px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text-soft);
+}
+.footer__grid { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: 40px; padding-bottom: 36px; }
+.footer__text { max-width: 34ch; margin-top: 16px; color: var(--text-soft); font-size: .9375rem; }
+.footer__title { margin-bottom: 16px; color: var(--ink); font-family: var(--font-mono); font-size: var(--text-mono); font-weight: 500; letter-spacing: .1em; text-transform: uppercase; }
+.footer__col ul { display: grid; gap: 10px; color: var(--text-soft); font-size: .9375rem; }
+.footer__col a, .footer__bottom a { transition: color var(--dur-fast) var(--ease-snappy), opacity var(--dur-base) var(--ease-snappy); }
+.footer__bottom { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding-block: 20px; border-top: 1px solid var(--border-strong); color: var(--text-soft); font-size: .875rem; }
+.footer__copy { color: var(--accent-text); font-weight: 600; }   /* símbolo © no ciano do destaque (4.6:1 no claro, 10.8:1 no escuro) */
+@media (hover: hover) and (pointer: fine) {
+  :is(.footer__col a, .footer__bottom a):hover { color: var(--primary-text); }
+}
+
+/* Telas baixas (ex.: notebook 1366×768): rodapé mais compacto, para caber na tela junto com a FAQ */
+@media (min-width: 961px) and (max-height: 820px) {
+  .site-footer { padding-top: 32px; }
+  .footer__grid { padding-bottom: 24px; }
+  .footer__col ul { gap: 6px; }
+  .footer__bottom { padding-block: 16px; }
+}
+
+/* --------------------------------------------------------------------------
+   14. Responsivo
+   -------------------------------------------------------------------------- */
+/* Header apertado: menos espaço entre os itens */
+@media (max-width: 1120px) {
+  .header__inner { gap: 20px; }
+  .header__menu { gap: 10px; }
+  .nav-link { padding-inline: 10px; }
+  .quick-links__tech { gap: 12px; }
+  .tech img { width: 24px; height: 24px; }               /* telas médias: logos um pouco menores */
+}
+
+@media (max-width: 1080px) {
+  .footer__grid { grid-template-columns: 1fr 1fr; }
+  .footer__brand { grid-column: 1 / -1; }
+}
+
+/* Tablet e celular: menu em painel lateral (drawer), hero empilhado */
+@media (max-width: 960px) {
+  :root { --header-pt: 0px; --header-h: 68px; }
+  .menu-toggle { display: flex; }
+
+  /* Painel lateral (drawer): 80% da largura (máx. 380px) × altura dinâmica da tela, à direita, em vidro fosco e
+     com filete à esquerda. Grid de 3 zonas: topo (selo + tema) · links em cards · rodapé (redes sociais).
+     Desliza com transform (GPU, 350ms, expo out); fechado fica fora da tela e invisível. */
+  .header__menu {
+    position: fixed; top: 0; right: 0; z-index: 2;
+    width: 80vw; max-width: 380px; height: 100vh; height: 100dvh;
+    display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; align-items: start; gap: 8px;
+    padding: 0 24px calc(24px + env(safe-area-inset-bottom));
+    overflow-y: auto; overscroll-behavior: contain;
+    border-left: 1px solid var(--border-strong);
+    background: color-mix(in srgb, var(--bg) 86%, transparent);
+    -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transform: translateX(100%); visibility: hidden;
+    transition: transform 350ms cubic-bezier(.16, 1, .3, 1), visibility 0s linear 350ms;
+  }
+  .site-header.is-menu-open .header__menu { transform: none; visibility: visible; transition: transform 350ms cubic-bezier(.16, 1, .3, 1), visibility 0s; }
+
+  /* Fundo nos 20% restantes (cobre a tela toda, atrás do painel): escurece e desfoca; tocar nele fecha o menu */
+  .menu-backdrop {
+    position: fixed; inset: 0; z-index: 1;
+    display: block;
+    background: rgb(0 0 0 / .45);
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+    opacity: 0; visibility: hidden;
+    transition: opacity 350ms var(--ease-snappy), visibility 0s linear 350ms;
+  }
+  .site-header.is-menu-open .menu-backdrop { opacity: 1; visibility: visible; transition: opacity 350ms var(--ease-snappy), visibility 0s; }
+
+  /* Zona 1: na altura do header, com espaço à direita para o X (o hambúrguer fica por cima do painel) */
+  .drawer__top { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--header-h); padding-right: 52px; }
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-pill);
+    color: var(--ink); font-size: .8125rem; font-weight: 500; white-space: nowrap;
+  }
+  .status-badge__dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; box-shadow: 0 0 0 3px rgb(34 197 94 / .2); }
+  .theme-toggle { order: 0; width: 44px; height: 44px; }
+
+  /* Zona 2: links como cards de filete fino, em coluna (gap de 8px) */
+  .primary-nav { order: 0; width: 100%; padding-top: 8px; }
+  .primary-nav__list { display: grid; gap: 8px; }
+  .primary-nav__end { margin-left: 0; }
+  .nav-link {
+    display: flex; gap: 14px; height: 56px; padding-inline: 16px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+    background: color-mix(in srgb, var(--bg-alt) 70%, transparent);
+    color: var(--ink); font-family: var(--font-display); font-size: 1.25rem; font-weight: 600;
+    transition: color var(--dur-fast) var(--ease-snappy), border-color var(--dur-fast) var(--ease-snappy), transform var(--dur-press) var(--ease-snappy);
+  }
+  .nav-link:active { transform: scale(.98); }                      /* feedback de toque */
+  .nav-link[aria-current="true"] { border-color: var(--border-hover); color: var(--accent-text); }
+
+  /* Zona 3: redes sociais em 2 colunas, na zona do polegar */
+  .drawer__foot { order: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding-top: 16px; }
+  .drawer__social {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-height: 48px; padding: 0 12px;
+    border: 1px solid var(--border-strong); border-radius: var(--radius-btn);
+    color: var(--ink); font-size: .9375rem; font-weight: 500;
+  }
+  .drawer__social .icon { width: 1.25em; height: 1.25em; stroke-width: 1.6; stroke: url(#g-icon) var(--brand-accent); }
+
+  /* Entrada em cascata: cada item sobe 10px e aparece, com atraso de 40ms × --i depois que o painel começa a abrir */
+  .drawer__item { opacity: 0; transform: translateY(10px); transition: opacity 200ms var(--ease-snappy), transform 200ms var(--ease-snappy); }
+  .site-header.is-menu-open .drawer__item {
+    opacity: 1; transform: none;
+    transition: opacity 400ms var(--ease-out) calc(120ms + var(--i, 0) * 40ms), transform 500ms var(--ease-out-expo) calc(120ms + var(--i, 0) * 40ms);
+  }
+
+  /* Hero: imagens em cima, texto embaixo */
+  .hero__stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto auto; row-gap: 24px; padding-block: 16px 32px; }
+  .hero__panel { grid-row: 1 / 3; grid-column: 1; }
+  .hero__cta { grid-row: 4; margin-top: 0; }
+  .hero__media { grid-row: 1; grid-column: 1; justify-self: center; --g: 12px; }
+  .hero__content { grid-row: 2; max-width: 40rem; }
+  .hero__actions { grid-row: 3; justify-self: stretch; margin-top: 4px; }
+
+
+  .quick-links__grid { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 56px; }
+  .quick-links__card { grid-row: auto; grid-template-rows: none; }
+  .quick-links__tech { gap: 14px; }
+  .tech img { width: 28px; height: 28px; }               /* 1 coluna: volta ao tamanho cheio */
+}
+
+@media (max-width: 640px) {
+  .hero__cta .btn { flex: 1 1 100%; }
+  .hero__tab { flex: 1; min-height: 44px; padding: 0 10px; gap: 8px; font-size: 1rem; }
+  .footer__grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Alto contraste do Windows: botões mantêm contorno */
+@media (forced-colors: active) {
+  .btn, .menu-toggle, .projects__arrow, .about__social-link { border: 1px solid ButtonText; }
+  .hero__tab[aria-selected="true"] { outline: 2px solid ButtonText; }
+  .btn::before, .faq-item::after { display: none; }
+  .field__input { border: 1px solid CanvasText; }
+}
+
+/* Revelação no scroll (CSS puro, onde houver suporte a scroll-driven animations):
+   os blocos sobem e aparecem conforme entram na tela. Usa translate/opacity — não briga com os
+   transform de hover/ativo. Sem suporte (ou com movimento reduzido), ficam visíveis normalmente. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .quick-links__card, .faq-item, .footer__grid > * {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 28%;
+    }
+    @keyframes reveal { from { opacity: 0; translate: 0 28px; } to { opacity: 1; translate: 0 0; } }
+  }
+}
+
+/* --------------------------------------------------------------------------
+   15. Acessibilidade de movimento
+   -------------------------------------------------------------------------- */
+/* Sem deslocamentos espaciais: nada sobe, encolhe, gira ou avança; cor, borda e opacidade continuam com a transição
+   suave (o feedback visual permanece). O sublinhado passa a aparecer por opacidade. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .type__caret::after { animation: none !important; }
+  :is(.btn, .projects__arrow, .about__social-link, .theme-toggle, .menu-toggle, .project-card):is(:hover, :active),
+  :is(.btn, .projects__arrow, .theme-toggle):hover .icon { transform: none !important; }
+  .btn { transform: none; }
+  .footer__col a::after, .footer__bottom a::after {
+    transform: scaleX(1); opacity: 0; transition: opacity var(--dur-fast) var(--ease-snappy);
+  }
+  :is(.footer__col a, .footer__bottom a):hover::after { opacity: 1; }
+  .header__menu, .site-header.is-menu-open .header__menu, .drawer__item, .site-header.is-menu-open .drawer__item { transform: none; }   /* painel e itens só esmaecem */
+  .header__menu { opacity: 0; transition: opacity 200ms var(--ease-snappy), visibility 0s linear 200ms; }
+  .site-header.is-menu-open .header__menu { opacity: 1; transition: opacity 200ms var(--ease-snappy), visibility 0s; }
+  .hero__panel > *, .hero__panel.is-active > * { scale: none !important; transition-duration: .2s; transition-delay: 0s; }   /* troca de aba só por esmaecimento */
+  .hero__tab:active { transform: none; }
+  .menu-toggle__bar, .faq-item__icon { transition-property: color, opacity; }   /* giram sem animar */
+  .faq-item::details-content { transition-duration: 0s; }
+}

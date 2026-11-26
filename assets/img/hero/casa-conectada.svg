@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif">
+  <!-- Painel ilustrativo de automação residencial (desenho próprio): cenas, iluminação, climatização, fechadura,
+       câmera, energia e sensores numa só tela, em grafite quente. Usado no card "Casa conectada" do
+       portfólio. [TROCAR] por um print real do painel do cliente (proporção 3:2). -->
+  <defs>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FE6FD"/><stop offset="1" stop-color="#61DAFB"/></linearGradient>
+    <linearGradient id="cam" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3A302A"/><stop offset="1" stop-color="#14110F"/></linearGradient>
+    <clipPath id="cam-clip"><rect x="616" y="204" width="228" height="104" rx="12"/></clipPath>
+  </defs>
+  <rect width="900" height="600" fill="#0D0A09"/>
+
+  <!-- Cabeçalho -->
+  <text x="40" y="72" font-size="30" font-weight="700" fill="#FAF7F5">Boa noite</text>
+  <text x="40" y="102" font-size="15" fill="#A89E96">8 dispositivos ativos · 24 °C lá fora</text>
+  <rect x="682" y="52" width="178" height="38" rx="19" fill="#1F1A17"/>
+  <circle cx="704" cy="71" r="5" fill="#34C759"/>
+  <text x="718" y="76" font-size="14" font-weight="600" fill="#E6DFD8">Central conectada</text>
+
+  <!-- Cenas -->
+  <rect x="40" y="128" width="168" height="40" rx="20" fill="url(#accent)"/>
+  <text x="124" y="153" font-size="14" font-weight="600" fill="#0A0807" text-anchor="middle">Chegar em casa</text>
+  <g font-size="14" font-weight="600" fill="#D6CFC9" text-anchor="middle">
+    <rect x="220" y="128" width="104" height="40" rx="20" fill="#1F1A17"/><text x="272" y="153">Cinema</text>
+    <rect x="336" y="128" width="104" height="40" rx="20" fill="#1F1A17"/><text x="388" y="153">Dormir</text>
+    <rect x="452" y="128" width="88" height="40" rx="20" fill="#1F1A17"/><text x="496" y="153">Sair</text>
+  </g>
+
+  <!-- Linha 1 -->
+  <g>
+    <!-- Iluminação -->
+    <rect x="40" y="188" width="260" height="184" rx="20" fill="#181412"/>
+    <circle cx="80" cy="228" r="20" fill="#61DAFB" fill-opacity=".16"/>
+    <g fill="none" stroke="#61DAFB" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M74 236a8 8 0 1 1 12 0c-1.5 1.5-2 2.5-2 4h-8c0-1.5-.5-2.5-2-4Z"/><path d="M77 244h6"/>
+    </g>
+    <rect x="236" y="216" width="44" height="24" rx="12" fill="url(#accent)"/><circle cx="268" cy="228" r="9" fill="#FFFFFF"/>
+    <text x="60" y="290" font-size="14" fill="#A89E96">Iluminação · Sala</text>
+    <text x="60" y="322" font-size="26" font-weight="700" fill="#FAF7F5">80%</text>
+    <rect x="60" y="342" width="220" height="8" rx="4" fill="#2B231E"/><rect x="60" y="342" width="176" height="8" rx="4" fill="url(#accent)"/>
+
+    <!-- Climatização -->
+    <rect x="320" y="188" width="260" height="184" rx="20" fill="#181412"/>
+    <circle cx="360" cy="228" r="20" fill="#5AC8FA" fill-opacity=".14"/>
+    <g fill="none" stroke="#5AC8FA" stroke-width="2.2" stroke-linecap="round">
+      <path d="M360 216v24M349.6 222l20.8 12M349.6 234l20.8-12"/>
+    </g>
+    <text x="560" y="233" font-size="13" font-weight="600" fill="#5AC8FA" text-anchor="end">Resfriar</text>
+    <text x="340" y="290" font-size="14" fill="#A89E96">Ar-condicionado · Quarto</text>
+    <text x="340" y="330" font-size="34" font-weight="700" fill="#FAF7F5">23 °C</text>
+    <g font-size="20" font-weight="600" fill="#D6CFC9" text-anchor="middle">
+      <rect x="480" y="306" width="36" height="36" rx="18" fill="#2B231E"/><text x="498" y="331">−</text>
+      <rect x="524" y="306" width="36" height="36" rx="18" fill="#2B231E"/><text x="542" y="331">+</text>
+    </g>
+
+    <!-- Câmera -->
+    <rect x="600" y="188" width="260" height="184" rx="20" fill="#181412"/>
+    <g clip-path="url(#cam-clip)">
+      <rect x="616" y="204" width="228" height="104" fill="url(#cam)"/>
+      <path d="M616 308 690 256h80l74 52Z" fill="#1F1A17"/>
+      <rect x="686" y="262" width="88" height="34" rx="10" fill="#4D423A"/>
+      <rect x="696" y="250" width="68" height="20" rx="8" fill="#5C5048"/>
+      <circle cx="702" cy="296" r="7" fill="#14110F"/><circle cx="758" cy="296" r="7" fill="#14110F"/>
+    </g>
+    <rect x="626" y="214" width="74" height="22" rx="11" fill="#000000" fill-opacity=".55"/>
+    <circle cx="639" cy="225" r="4" fill="#FF3B30"/>
+    <text x="649" y="230" font-size="11" font-weight="700" fill="#FFFFFF">AO VIVO</text>
+    <text x="620" y="338" font-size="14" fill="#A89E96">Câmera · Garagem</text>
+    <text x="620" y="360" font-size="13" fill="#70655D">Sem movimento há 12 min</text>
+  </g>
+
+  <!-- Linha 2 -->
+  <g>
+    <!-- Fechadura -->
+    <rect x="40" y="392" width="260" height="168" rx="20" fill="#181412"/>
+    <circle cx="80" cy="432" r="20" fill="#34C759" fill-opacity=".14"/>
+    <g fill="none" stroke="#34C759" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="71" y="430" width="18" height="13" rx="3"/><path d="M75 430v-4a5 5 0 0 1 10 0v4"/>
+    </g>
+    <text x="60" y="494" font-size="14" fill="#A89E96">Fechadura · Porta da frente</text>
+    <text x="60" y="526" font-size="26" font-weight="700" fill="#FAF7F5">Trancada</text>
+
+    <!-- Energia -->
+    <rect x="320" y="392" width="260" height="168" rx="20" fill="#181412"/>
+    <text x="340" y="428" font-size="14" fill="#A89E96">Consumo de energia hoje</text>
+    <text x="340" y="462" font-size="26" font-weight="700" fill="#FAF7F5">6,4 kWh</text>
+    <g>
+      <rect x="342" y="510" width="18" height="30" rx="5" fill="#2B231E"/>
+      <rect x="370" y="494" width="18" height="46" rx="5" fill="#2B231E"/>
+      <rect x="398" y="502" width="18" height="38" rx="5" fill="#2B231E"/>
+      <rect x="426" y="486" width="18" height="54" rx="5" fill="#2B231E"/>
+      <rect x="454" y="498" width="18" height="42" rx="5" fill="#2B231E"/>
+      <rect x="482" y="480" width="18" height="60" rx="5" fill="#2B231E"/>
+      <rect x="510" y="490" width="18" height="50" rx="5" fill="url(#accent)"/>
+    </g>
+
+    <!-- Sensores -->
+    <rect x="600" y="392" width="260" height="168" rx="20" fill="#181412"/>
+    <text x="620" y="428" font-size="14" fill="#A89E96">Sensores</text>
+    <g font-size="15" fill="#FAF7F5">
+      <circle cx="628" cy="462" r="5" fill="#34C759"/><text x="644" y="467">Janela do quarto · fechada</text>
+      <circle cx="628" cy="496" r="5" fill="#34C759"/><text x="644" y="501">Portão · fechado</text>
+      <circle cx="628" cy="530" r="5" fill="#F59E0B"/><text x="644" y="535">Varanda · movimento</text>
+    </g>
+  </g>
+</svg>
